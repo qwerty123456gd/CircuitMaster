@@ -211,3 +211,61 @@ function calcResistors(type) {
         resResult.textContent = `${req.toFixed(2)} Ом (Параллельно)`;
     }
 }
+
+function togglePdfViewer(elementId) {
+    const viewer = document.getElementById(elementId);
+    viewer.classList.toggle('hidden');
+}
+
+// --- МЕНЕДЖЕР ПОЛНОЭКРАННОГО ЧТЕНИЯ КУРСА ---
+const lessons = [
+    {
+        title: "§ 1. Введение в электротехнику — 1.1. Основные понятия и определения",
+        file: "materials/1/1_1.pdf"
+    },
+    {
+        title: "§ 1. Введение в электротехнику — 1.2. Рассчет электрических цепей и преобразования",
+        file: "materials/1/1_2.pdf"
+    },
+    {
+        title: "§ 1. Введение в электротехнику — 1.3. Электрические цепи постоянного тока",
+        file: "materials/1/1_3.pdf"
+    }
+];
+
+let currentLessonIndex = 0;
+
+function openReader(index) {
+    currentLessonIndex = index;
+    updateReaderContent();
+    
+    // Скрываем меню списка, показываем читалку
+    document.getElementById('course-menu-container').classList.add('hidden');
+    document.getElementById('course-reader-view').classList.remove('hidden');
+}
+
+function closeReader() {
+    // Возвращаем меню списка, скрываем читалку
+    document.getElementById('course-reader-view').classList.add('hidden');
+    document.getElementById('course-menu-container').classList.remove('hidden');
+}
+
+function updateReaderContent() {
+    const lesson = lessons[currentLessonIndex];
+    document.getElementById('reader-title').textContent = lesson.title;
+    document.getElementById('reader-iframe').src = lesson.file;
+}
+
+function nextLesson() {
+    if (currentLessonIndex < lessons.length - 1) {
+        currentLessonIndex++;
+        updateReaderContent();
+    }
+}
+
+function prevLesson() {
+    if (currentLessonIndex > 0) {
+        currentLessonIndex--;
+        updateReaderContent();
+    }
+}

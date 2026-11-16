@@ -32,7 +32,7 @@
                 </div>
                 <div>
                     <h2 class="text-xl font-bold tracking-tight text-white leading-none">CircuitMaster</h2>
-                    <span class="text-[11px] text-indigo-400 font-medium">Web v1.0</span>
+                    <span class="text-[11px] text-indigo-400 font-medium">Web v2.0</span>
                 </div>
             </div>
 
@@ -90,158 +90,197 @@
         </section>
 
         <!-- 3. КУРС -->
-        <section id="screen-course" class="screen hidden space-y-6">
-            <h2 class="text-2xl font-bold text-white hidden md:block">Обучающий курс</h2>
+<section id="screen-course" class="screen hidden space-y-6">
+    <!-- Заголовок по центру -->
+    <div class="text-center hidden md:block">
+        <h2 class="text-2xl font-bold text-white">Обучающий курс</h2>
+    </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+   
+    <div id="course-menu-container" class="grid grid-cols-1 gap-6 max-w-4xl mx-auto items-start">
+        
+        <!-- ЧАСТЬ I -->
+        <div class="bg-[#1a1e2c] border border-gray-800/80 rounded-2xl overflow-hidden shadow-lg w-full">
+            <button class="accordion-header w-full p-5 text-left flex justify-between items-center hover:bg-[#202538] transition-colors">
+                <div>
+                    <h3 class="font-bold text-gray-100 text-base">Часть I. Электротехника</h3>
+                </div>
+                <span class="arrow text-gray-400 text-sm transition-transform duration-200">▲</span>
+            </button>
+            <div class="accordion-content p-4 space-y-3 bg-[#121420] border-t border-gray-800/60">
                 
-                <!-- ЧАСТЬ I -->
-                <div class="bg-[#1a1e2c] border border-gray-800/80 rounded-2xl overflow-hidden shadow-lg">
-                    <button class="accordion-header w-full p-5 text-left flex justify-between items-center hover:bg-[#202538] transition-colors">
-                        <div>
-                            <h3 class="font-bold text-gray-100 text-base">Часть I. Свойства и методы расчета цепей при постоянных токах</h3>
-                            <p class="text-xs text-gray-400 mt-1">Параграфов в разделе: 4</p>
-                        </div>
-                        <span class="arrow text-gray-400 text-sm transition-transform duration-200">▲</span>
+                <!-- § 1 -->
+                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 1.</span><span>Введение в электротехнику</span></span>
+                        <span class="nested-arrow text-xs text-gray-400">▼</span>
                     </button>
-                    <div class="accordion-content p-4 space-y-3 bg-[#121420] border-t border-gray-800/60">
-                        
-                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                            <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 1.</span><span>Основные свойства и линейные цепи</span></span>
-                                <span class="nested-arrow text-xs text-gray-400">▼</span>
-                            </button>
-                            <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                                <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">1.1. Линейные электрические цепи и их законы</div>
-                                <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">1.2. Метод контурных токов</div>
-                                <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">1.3. Метод узловых потенциалов</div>
-                            </div>
+                    <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                        <div onclick="openReader(0)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                            <span>1.1. Основные понятия и определения</span>
+                            <span class="text-indigo-400 font-semibold">Читать →</span>
                         </div>
-
-                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                            <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 2.</span><span>Анализ нелинейных элементов</span></span>
-                                <span class="nested-arrow text-xs text-gray-400">▼</span>
-                            </button>
-                            <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                                <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">2.1. Вольт-амперные характеристики</div>
-                                <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">2.2. Графические методы расчета</div>
-                            </div>
+                        <div onclick="openReader(1)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                            <span>1.2. Рассчет электрических цепей и преобразования</span>
+                            <span class="text-indigo-400 font-semibold">Читать →</span>
                         </div>
-
-                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                            <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 3.</span><span>Магнитные цепи</span></span>
-                                <span class="nested-arrow text-xs text-gray-400">▼</span>
-                            </button>
-                            <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                                <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">3.1. Закономерности магнитных полей</div>
-                                <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">3.2. Расчет магнитных цепей с постоянными магнитами</div>
-                            </div>
+                        <div onclick="openReader(2)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                            <span>1.3. Электрические цепи постоянного тока</span>
+                            <span class="text-indigo-400 font-semibold">Читать →</span>
                         </div>
-
-                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                            <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 4.</span><span>Электромагнитные устройства</span></span>
-                                <span class="nested-arrow text-xs text-gray-400">▼</span>
-                            </button>
-                            <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                                <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">4.1. Трансформаторы и их режимы работы</div>
-                                <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">4.2. Электрические машины постоянного тока</div>
-                            </div>
-                        </div>
-
                     </div>
                 </div>
 
-                <!-- ЧАСТЬ II -->
-                <div class="bg-[#1a1e2c] border border-gray-800/80 rounded-2xl overflow-hidden shadow-lg">
-                    <button class="accordion-header w-full p-5 text-left flex justify-between items-center hover:bg-[#202538] transition-colors">
-                        <div>
-                            <h3 class="font-bold text-gray-100 text-base">Часть II. Основы электроники и устройства</h3>
-                            <p class="text-xs text-gray-400 mt-1">Параграфов в разделе: 7</p>
-                        </div>
-                        <span class="arrow text-gray-400 text-sm transition-transform duration-200">▲</span>
+                <!-- § 2, § 3, § 4 -->
+                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 2.</span><span>Анализ нелинейных элементов</span></span>
+                        <span class="nested-arrow text-xs text-gray-400">▼</span>
                     </button>
-                    <div class="accordion-content p-4 space-y-3 bg-[#121420] border-t border-gray-800/60">
-                        
-                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                            <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 5.</span><span>Элементная база электронных устройств</span></span>
-                                <span class="nested-arrow text-xs text-gray-400">▼</span>
-                            </button>
-                            <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                                <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">5.1. Полупроводниковые диоды</div>
-                                <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">5.2. Биполярные и полевые транзисторы</div>
-                            </div>
-                        </div>
+                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                        <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">2.1. Вольт-амперные характеристики</div>
+                        <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">2.2. Графические методы расчета</div>
+                    </div>
+                </div>
 
-                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                            <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 6.</span><span>Источники вторичного электропитания</span></span>
-                                <span class="nested-arrow text-xs text-gray-400">▼</span>
-                            </button>
-                            <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                                <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">6.1. Выпрямители и сглаживающие фильтры</div>
-                                <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">6.2. Стабилизаторы напряжения</div>
-                            </div>
-                        </div>
+                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 3.</span><span>Магнитные цепи</span></span>
+                        <span class="nested-arrow text-xs text-gray-400">▼</span>
+                    </button>
+                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                        <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">3.1. Закономерности магнитных полей</div>
+                        <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">3.2. Расчет магнитных цепей с постоянными магнитами</div>
+                    </div>
+                </div>
 
-                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                            <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 7.</span><span>Усилители сигналов</span></span>
-                                <span class="nested-arrow text-xs text-gray-400">▼</span>
-                            </button>
-                            <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                                <div class="p-2 bg-[#1a1e2c] rounded-lg cursor-pointer">7.1. Основные параметры усилителей</div>
-                            </div>
-                        </div>
-
-                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                            <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 8.</span><span>Импульсные устройства</span></span>
-                                <span class="nested-arrow text-xs text-gray-400">▼</span>
-                            </button>
-                            <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                                <div class="p-2 bg-[#1a1e2c] rounded-lg cursor-pointer">8.1. Формирователи импульсов</div>
-                            </div>
-                        </div>
-
-                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                            <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 9.</span><span>Цифровая электроника</span></span>
-                                <span class="nested-arrow text-xs text-gray-400">▼</span>
-                            </button>
-                            <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                                <div class="p-2 bg-[#1a1e2c] rounded-lg cursor-pointer">9.1. Логические элементы</div>
-                            </div>
-                        </div>
-
-                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                            <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 10.</span><span>Микропроцессорные средства</span></span>
-                                <span class="nested-arrow text-xs text-gray-400">▼</span>
-                            </button>
-                            <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                                <div class="p-2 bg-[#1a1e2c] rounded-lg cursor-pointer">10.1. Архитектура микроконтроллеров</div>
-                            </div>
-                        </div>
-
-                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                            <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 11.</span><span>Промышленные приборы</span></span>
-                                <span class="nested-arrow text-xs text-gray-400">▼</span>
-                            </button>
-                            <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                                <div class="p-2 bg-[#1a1e2c] rounded-lg cursor-pointer">11.1. Датчики и измерительные системы</div>
-                            </div>
-                        </div>
-
+                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 4.</span><span>Электромагнитные устройства</span></span>
+                        <span class="nested-arrow text-xs text-gray-400">▼</span>
+                    </button>
+                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                        <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">4.1. Трансформаторы и их режимы работы</div>
+                        <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">4.2. Электрические машины постоянного тока</div>
                     </div>
                 </div>
 
             </div>
-        </section>
+        </div>
+
+        <!-- ЧАСТЬ II (Того же размера, строго под Частью I) -->
+        <div class="bg-[#1a1e2c] border border-gray-800/80 rounded-2xl overflow-hidden shadow-lg w-full">
+            <button class="accordion-header w-full p-5 text-left flex justify-between items-center hover:bg-[#202538] transition-colors">
+                <div>
+                    <h3 class="font-bold text-gray-100 text-base">Часть II. Схемотехника</h3>
+                    
+                </div>
+                <span class="arrow text-gray-400 text-sm transition-transform duration-200">▲</span>
+            </button>
+            <div class="accordion-content p-4 space-y-3 bg-[#121420] border-t border-gray-800/60">
+                
+                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 5.</span><span>Элементная база электронных устройств</span></span>
+                        <span class="nested-arrow text-xs text-gray-400">▼</span>
+                    </button>
+                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                        <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">5.1. Полупроводниковые диоды</div>
+                        <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">5.2. Биполярные и полевые транзисторы</div>
+                    </div>
+                </div>
+
+                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 6.</span><span>Источники вторичного электропитания</span></span>
+                        <span class="nested-arrow text-xs text-gray-400">▼</span>
+                    </button>
+                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                        <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">6.1. Выпрямители и сглаживающие фильтры</div>
+                        <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">6.2. Стабилизаторы напряжения</div>
+                    </div>
+                </div>
+
+                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 7.</span><span>Усилители сигналов</span></span>
+                        <span class="nested-arrow text-xs text-gray-400">▼</span>
+                    </button>
+                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                        <div class="p-2 bg-[#1a1e2c] rounded-lg cursor-pointer">7.1. Основные параметры усилителей</div>
+                    </div>
+                </div>
+
+                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 8.</span><span>Импульсные устройства</span></span>
+                        <span class="nested-arrow text-xs text-gray-400">▼</span>
+                    </button>
+                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                        <div class="p-2 bg-[#1a1e2c] rounded-lg cursor-pointer">8.1. Формирователи импульсов</div>
+                    </div>
+                </div>
+
+                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 9.</span><span>Цифровая электроника</span></span>
+                        <span class="nested-arrow text-xs text-gray-400">▼</span>
+                    </button>
+                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                        <div class="p-2 bg-[#1a1e2c] rounded-lg cursor-pointer">9.1. Логические элементы</div>
+                    </div>
+                </div>
+
+                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 10.</span><span>Микропроцессорные средства</span></span>
+                        <span class="nested-arrow text-xs text-gray-400">▼</span>
+                    </button>
+                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                        <div class="p-2 bg-[#1a1e2c] rounded-lg cursor-pointer">10.1. Архитектура микроконтроллеров</div>
+                    </div>
+                </div>
+
+                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 11.</span><span>Промышленные приборы</span></span>
+                        <span class="nested-arrow text-xs text-gray-400">▼</span>
+                    </button>
+                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                        <div class="p-2 bg-[#1a1e2c] rounded-lg cursor-pointer">11.1. Датчики и измерительные системы</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Режим чтения (полноэкранный просмотрщик с верхней панелью) -->
+    <div id="course-reader-view" class="hidden space-y-4 max-w-5xl mx-auto">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-[#1a1e2c] border border-gray-800 p-4 rounded-2xl gap-3">
+            <div>
+                <button onclick="closeReader()" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium mb-1 flex items-center space-x-1">
+                    <span>← Вернуться к списку курса</span>
+                </button>
+                <h3 id="reader-title" class="text-lg font-bold text-white">Название параграфа</h3>
+            </div>
+            <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
+                <button onclick="prevLesson()" class="px-4 py-2 bg-[#202538] hover:bg-[#282f46] text-gray-200 rounded-xl text-xs font-medium border border-gray-700/50 transition-colors">
+                    ← Назад
+                </button>
+                <button onclick="nextLesson()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition-colors shadow-lg shadow-indigo-600/20">
+                    Вперед →
+                </button>
+            </div>
+        </div>
+
+        <!-- Контейнер читалки с iframe -->
+        <div class="w-full h-[78vh] bg-[#121420] rounded-2xl border border-gray-800 overflow-hidden shadow-2xl">
+            <iframe id="reader-iframe" src="" class="w-full h-full border-0"></iframe>
+        </div>
+    </div>
+</section>
 
         <!-- 4. УЧЕБНИКИ -->
         <section id="screen-textbooks" class="screen hidden space-y-6">
