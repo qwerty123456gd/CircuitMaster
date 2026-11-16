@@ -8,6 +8,11 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="style.css">
+    <!-- PDF.js для мобильного рендеринга -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+</script>
 </head>
 <body class="bg-[#0f111a] text-gray-200 min-h-screen flex flex-col md:flex-row font-sans antialiased overflow-x-hidden">
 
@@ -275,11 +280,18 @@
             </div>
         </div>
 
-        <!-- Контейнер читалки с iframe -->
-        <div class="w-full h-[78vh] bg-[#121420] rounded-2xl border border-gray-800 overflow-hidden shadow-2xl">
-            <iframe id="reader-iframe" src="" class="w-full h-full border-0"></iframe>
-        </div>
+        <!-- Контейнер читалки -->
+<div class="w-full h-[78vh] bg-[#121420] rounded-2xl border border-gray-800 overflow-y-auto shadow-2xl relative">
+    
+    <!-- ДЛЯ ПК: Обычный iframe (скрыт на мобилках) -->
+    <iframe id="reader-iframe" src="" class="w-full h-full border-0 hidden md:block"></iframe>
+
+    <!-- ДЛЯ ТЕЛЕФОНОВ: Вертикальный скролл страниц (скрыт на ПК) -->
+    <div id="pdf-mobile-container" class="block md:hidden p-4 space-y-4 text-center">
+        <p class="text-xs text-gray-400 py-2">Загрузка страниц документа...</p>
     </div>
+
+</div>
 </section>
 
         <!-- 4. УЧЕБНИКИ -->

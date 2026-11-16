@@ -253,7 +253,55 @@ function closeReader() {
 function updateReaderContent() {
     const lesson = lessons[currentLessonIndex];
     document.getElementById('reader-title').textContent = lesson.title;
+    
+    // 1. Для ПК обновляем iframe
     document.getElementById('reader-iframe').src = lesson.file;
+
+    // 2. Для мобильных устройств рендерим PDF на лету в список canvas-элементов
+    const mobileContainer = document.getElementById('pdf-mobile-container');
+    mobileContainer.innerHTML = '<p class="text-xs text-indigo-400 py-2">Загрузка PDF-страниц...</p>';
+
+    // Проверяем, мобильное ли устройство (ширина экрана меньше 768px)
+    if (window.innerWidth < 768) {
+        renderPdfAsImages(lesson.file, mobileContainer);
+    }
+}
+
+// Функция построения страниц PDF по порядку для телефона
+async function renderPdfAsImages(url, container) {
+    try {
+        const loadingTask = pdfjsLib.getDocument(url);
+        const pdf = await loadingTask.promise;
+        
+        container.innerHTML = ''; 
+
+     
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+            
+            // Настраиваем масштаб под ширину экрана телефона
+            const viewport = page.getViewport({ scale: 1.5 }); 
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            
+            canvas.height = viewport.height;
+            canvas.width = viewport.width;
+            canvas.style.width = '100%';
+            canvas.style.height = 'auto';
+            canvas.className = 'rounded-lg shadow-md bg-white mb-3';
+
+            container.appendChild(canvas);
+
+          
+            await page.render({
+                canvasContext: context,
+                viewport: viewport
+            }).promise;
+        }
+    } catch (error) {
+        console.error('Ошибка при рендеринге PDF:', error);
+        container.innerHTML = '<p class="text-xs text-red-400 py-4">Не удалось загрузить документ для мобильной версии.</p>';
+    }
 }
 
 function nextLesson() {
