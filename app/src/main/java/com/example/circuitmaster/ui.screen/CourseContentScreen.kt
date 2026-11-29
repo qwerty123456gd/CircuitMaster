@@ -1,5 +1,7 @@
 package com.example.circuitmaster.ui.screen
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,24 +21,33 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.circuitmaster.data.model.Subchapter
 import com.example.circuitmaster.data.model.TextbookPart
@@ -48,18 +59,46 @@ fun CourseContentScreen(
     modifier: Modifier = Modifier,
     initialSubchapterId: String? = null
 ) {
-    var selectedSubchapter by remember(parts, initialSubchapterId) {
+    val flatSubchapters = remember(parts) {
+        parts.flatMap { part ->
+            part.chapters.flatMap { chapter ->
+                chapter.subchapters
+            }
+        }
+    }
+
+    var selectedSubchapterId by remember(parts, initialSubchapterId) {
         mutableStateOf(
             initialSubchapterId?.let { id ->
-                CircuitMasterRepository.findSubchapterById(id, parts)
+                CircuitMasterRepository.findSubchapterById(id, parts)?.id
             }
         )
     }
 
+    val currentIndex = remember(selectedSubchapterId, flatSubchapters) {
+        selectedSubchapterId?.let { id ->
+            flatSubchapters.indexOfFirst { it.id == id }
+        } ?: -1
+    }
+
+    val selectedSubchapter = flatSubchapters.getOrNull(currentIndex)
+    val previousSubchapter = if (currentIndex > 0) flatSubchapters[currentIndex - 1] else null
+    val nextSubchapter = if (currentIndex in 0 until flatSubchapters.lastIndex) {
+        flatSubchapters[currentIndex + 1]
+    } else {
+        null
+    }
+
+    val expandedPartIds = remember { mutableStateSetOf<String>() }
+    val expandedChapterIds = remember { mutableStateSetOf<String>() }
+
     if (selectedSubchapter != null) {
         SubchapterDetailView(
-            subchapter = selectedSubchapter!!,
-            onBack = { selectedSubchapter = null },
+            subchapter = selectedSubchapter,
+            previousSubchapter = previousSubchapter,
+            nextSubchapter = nextSubchapter,
+            onSelectSubchapter = { target -> selectedSubchapterId = target.id },
+            onBack = { selectedSubchapterId = null },
             modifier = modifier
         )
     } else {
@@ -77,6 +116,12 @@ fun CourseContentScreen(
             }
 
             items(parts, key = { it.id }) { part ->
+                val isPartExpanded = part.id in expandedPartIds
+                val partChevronAngle by animateFloatAsState(
+                    targetValue = if (isPartExpanded) 180f else 0f,
+                    label = "partChevron"
+                )
+
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
@@ -84,48 +129,129 @@ fun CourseContentScreen(
                     )
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = part.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        part.chapters.forEach { chapter ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    if (isPartExpanded) {
+                                        expandedPartIds.remove(part.id)
+                                    } else {
+                                        expandedPartIds.add(part.id)
+                                    }
+                                }
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = part.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Icon(
+                                imageVector = Icons.Rounded.ExpandMore,
+                                contentDescription = if (isPartExpanded) "Свернуть часть" else "Раскрыть часть",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.rotate(partChevronAngle)
+                            )
+                        }
+
+                        AnimatedVisibility(visible = isPartExpanded) {
                             Column(
-                                modifier = Modifier.padding(start = 8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(
+                                        start = 12.dp,
+                                        end = 12.dp,
+                                        bottom = 16.dp
+                                    ),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Text(
-                                    text = chapter.title,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                chapter.subchapters.forEach { sub ->
+                                part.chapters.forEach { chapter ->
+                                    val isChapterExpanded = chapter.id in expandedChapterIds
+                                    val chapterChevronAngle by animateFloatAsState(
+                                        targetValue = if (isChapterExpanded) 180f else 0f,
+                                        label = "chapterChevron"
+                                    )
+
                                     Card(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(start = 8.dp)
-                                            .clickable { selectedSubchapter = sub },
+                                        modifier = Modifier.fillMaxWidth(),
                                         colors = CardDefaults.cardColors(
-                                            containerColor = MaterialTheme.colorScheme.surface
+                                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f)
                                         )
                                     ) {
-                                        Column(modifier = Modifier.padding(12.dp)) {
-                                            Text(
-                                                text = sub.title,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                fontWeight = FontWeight.Medium
-                                            )
-                                            if (sub.terms.isNotEmpty()) {
-                                                Spacer(modifier = Modifier.height(4.dp))
+                                        Column(modifier = Modifier.fillMaxWidth()) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clickable {
+                                                        if (isChapterExpanded) {
+                                                            expandedChapterIds.remove(chapter.id)
+                                                        } else {
+                                                            expandedChapterIds.add(chapter.id)
+                                                        }
+                                                    }
+                                                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
                                                 Text(
-                                                    text = sub.terms.joinToString(" • "),
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.primary
+                                                    text = chapter.title,
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    modifier = Modifier.weight(1f)
                                                 )
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                                Icon(
+                                                    imageVector = Icons.Rounded.ExpandMore,
+                                                    contentDescription = if (isChapterExpanded) "Свернуть главу" else "Раскрыть главу",
+                                                    modifier = Modifier.rotate(chapterChevronAngle)
+                                                )
+                                            }
+
+                                            AnimatedVisibility(visible = isChapterExpanded) {
+                                                Column(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(
+                                                            start = 12.dp,
+                                                            end = 12.dp,
+                                                            bottom = 12.dp
+                                                        ),
+                                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                                ) {
+                                                    chapter.subchapters.forEach { sub ->
+                                                        Card(
+                                                            modifier = Modifier
+                                                                .fillMaxWidth()
+                                                                .clickable { selectedSubchapterId = sub.id },
+                                                            colors = CardDefaults.cardColors(
+                                                                containerColor = MaterialTheme.colorScheme.surface
+                                                            )
+                                                        ) {
+                                                            Column(modifier = Modifier.padding(12.dp)) {
+                                                                Text(
+                                                                    text = sub.title,
+                                                                    style = MaterialTheme.typography.bodyMedium,
+                                                                    fontWeight = FontWeight.Medium
+                                                                )
+                                                                if (sub.terms.isNotEmpty()) {
+                                                                    Spacer(modifier = Modifier.height(4.dp))
+                                                                    Text(
+                                                                        text = sub.terms.joinToString(" • "),
+                                                                        style = MaterialTheme.typography.bodySmall,
+                                                                        color = MaterialTheme.colorScheme.primary
+                                                                    )
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -183,9 +309,18 @@ private fun looksLikeFormulaLine(line: String): Boolean {
 @Composable
 private fun SubchapterDetailView(
     subchapter: Subchapter,
+    previousSubchapter: Subchapter?,
+    nextSubchapter: Subchapter?,
+    onSelectSubchapter: (Subchapter) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(subchapter.id) {
+        listState.scrollToItem(0)
+    }
+
     val paragraphs = remember(subchapter.content) {
         subchapter.content
             .split("\n\n", "\n")
@@ -194,6 +329,7 @@ private fun SubchapterDetailView(
     }
 
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -262,6 +398,61 @@ private fun SubchapterDetailView(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
+                    }
+                }
+            }
+        }
+
+        if (previousSubchapter != null || nextSubchapter != null) {
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (previousSubchapter != null) {
+                        OutlinedButton(
+                            onClick = { onSelectSubchapter(previousSubchapter) },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Предыдущая подглава",
+                                modifier = Modifier.padding(end = 6.dp)
+                            )
+                            Text(
+                                text = prettifyMathText(previousSubchapter.title),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    } else {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+
+                    if (nextSubchapter != null) {
+                        Button(
+                            onClick = { onSelectSubchapter(nextSubchapter) },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+                        ) {
+                            Text(
+                                text = prettifyMathText(nextSubchapter.title),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = "Следующая подглава",
+                                modifier = Modifier.padding(start = 6.dp)
+                            )
+                        }
+                    } else {
+                        Spacer(modifier = Modifier.weight(1f))
                     }
                 }
             }

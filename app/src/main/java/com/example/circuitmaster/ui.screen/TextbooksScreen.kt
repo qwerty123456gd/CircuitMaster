@@ -1,5 +1,8 @@
 package com.example.circuitmaster.ui.screen
 
+import android.content.Context
+import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,10 +23,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import com.example.circuitmaster.data.model.Textbook
 import com.example.circuitmaster.data.model.TextbookPart
+import java.io.File
+import java.io.FileOutputStream
+import java.text.Normalizer
 
 @Composable
 fun TextbooksScreen(
@@ -32,6 +40,7 @@ fun TextbooksScreen(
     onOpenCourseContents: (initialSubchapterId: String?) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     val normalized = query.trim().lowercase()
 
@@ -63,32 +72,37 @@ fun TextbooksScreen(
         }
     }
 
+    val availableBookFiles = remember(context) {
+        runCatching { context.assets.list("")?.toList().orEmpty() }.getOrDefault(emptyList())
+    }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text(
-                text = "Учебники и материалы",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        item {
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                label = { Text("Поиск учебников, подглав и терминов") },
+                label = { Text("Поиск...") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
         }
 
         items(filteredTextbooks, key = { it.id }) { book ->
+            val resolvedAssetName = resolveAssetFileName(book.fileName, availableBookFiles)
+
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        openBookFromBooksFolder(
+                            context = context,
+                            assetFileName = resolvedAssetName ?: book.fileName
+                        )
+                    },
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer
                 )
@@ -161,5 +175,58 @@ fun TextbooksScreen(
                 }
             }
         }
+    }
+}
+
+private fun resolveAssetFileName(
+    expectedFileName: String,
+    assetFiles: List<String>
+): String? {
+    val normExpected = Normalizer.normalize(expectedFileName, Normalizer.Form.NFC).lowercase()
+    return assetFiles.firstOrNull { candidate ->
+        Normalizer.normalize(candidate, Normalizer.Form.NFC).lowercase() == normExpected
+    }
+}
+
+private fun openBookFromBooksFolder(context: Context, assetFileName: String) {
+    val safeName = File(assetFileName).name
+    val booksCacheDir = File(context.cacheDir, "books").apply { mkdirs() }
+    val outFile = File(booksCacheDir, safeName)
+
+    runCatching {
+        if (!outFile.exists()) {
+            context.assets.open(assetFileName).use { input ->
+                FileOutputStream(outFile).use { output ->
+                    input.copyTo(output)
+                }
+            }
+        }
+
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            outFile
+        )
+
+        val mimeType = when (outFile.extension.lowercase()) {
+            "pdf" -> "application/pdf"
+            "epub" -> "application/epub+zip"
+            "djvu" -> "image/vnd.djvu"
+            "txt" -> "text/plain"
+            else -> "*/*"
+        }
+
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, mimeType)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+
+        context.startActivity(Intent.createChooser(intent, "Открыть учебник"))
+    }.onFailure {
+        Toast.makeText(
+            context,
+            "Не удалось открыть файл: $safeName",
+            Toast.LENGTH_SHORT
+        ).show()
     }
 }

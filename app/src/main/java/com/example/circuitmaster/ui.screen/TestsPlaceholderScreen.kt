@@ -15,7 +15,7 @@ fun TestsPlaceholderScreen() {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "Раздел тестов и проверки знаний находится в разработке",
+            text = "Раздел находится в разработке",
             style = MaterialTheme.typography.bodyLarge
         )
     }
