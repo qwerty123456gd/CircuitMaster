@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Memory
@@ -30,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.circuitmaster.gacha.GachaScreen
 import com.example.circuitmaster.simulator.CircuitSimulatorScreen
 import kotlinx.coroutines.launch
 
@@ -42,7 +44,8 @@ enum class AppRoute(
     TEXTBOOKS("Учебники", Icons.Outlined.Science),
     TESTS("Задачки и тесты", Icons.Outlined.Quiz),
     CALCULATOR("Калькулятор", Icons.Outlined.Calculate),
-    SIMULATOR("Симулятор", Icons.Outlined.Memory)
+    SIMULATOR("Симулятор", Icons.Outlined.Memory),
+    BANNER("Баннер", Icons.Outlined.AutoAwesome)
 }
 
 @Composable
@@ -113,6 +116,9 @@ fun MainDrawerScaffold(
                 AppRoute.TESTS -> testsContent()
                 AppRoute.CALCULATOR -> calculatorContent()
                 AppRoute.SIMULATOR -> CircuitSimulatorScreen(
+                    modifier = Modifier.padding(innerPadding)
+                )
+                AppRoute.BANNER -> GachaScreen(
                     modifier = Modifier.padding(innerPadding)
                 )
             }

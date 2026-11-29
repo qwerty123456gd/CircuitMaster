@@ -5,6 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assignment
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Home
@@ -12,6 +13,7 @@ import androidx.compose.material.icons.filled.LibraryBooks
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,6 +22,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.example.circuitmaster.data.model.TextbookPart
 import com.example.circuitmaster.data.repository.CircuitMasterRepository
+import com.example.circuitmaster.gacha.GachaCollectionScreen
+import com.example.circuitmaster.gacha.GachaController
+import com.example.circuitmaster.gacha.GachaScreen
 import com.example.circuitmaster.simulator.CircuitSimulatorScreen
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -30,7 +35,9 @@ enum class DrawerScreen(val title: String, val icon: ImageVector) {
     TEXTBOOKS("Учебники", Icons.Default.LibraryBooks),
     TESTS("Задачки и тесты", Icons.Default.Assignment),
     CALCULATOR("Калькулятор", Icons.Default.Calculate),
-    SIMULATOR("Симулятор", Icons.Default.Memory)
+    SIMULATOR("Симулятор", Icons.Default.Memory),
+    BANNER("Баннер", Icons.Default.AutoAwesome),
+    COLLECTION("Коллекция", Icons.Default.Star)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -122,6 +129,8 @@ fun MainContainerScreen() {
                     DrawerScreen.TESTS -> TestsPlaceholderScreen()
                     DrawerScreen.CALCULATOR -> CalculatorScreen()
                     DrawerScreen.SIMULATOR -> CircuitSimulatorScreen()
+                    DrawerScreen.BANNER -> GachaScreen()
+                    DrawerScreen.COLLECTION -> GachaCollectionScreen()
                 }
             }
 
@@ -137,6 +146,40 @@ fun MainContainerScreen() {
 
 @Composable
 fun HomeScreen() {
+    val gachaState = GachaController.state
+    var showWelcomeGiftDialog by remember { mutableStateOf(!gachaState.welcomeBonusClaimed) }
+
+    LaunchedEffect(gachaState.welcomeBonusClaimed) {
+        if (!gachaState.welcomeBonusClaimed) {
+            showWelcomeGiftDialog = true
+        }
+    }
+
+    if (showWelcomeGiftDialog && !gachaState.welcomeBonusClaimed) {
+        AlertDialog(
+            onDismissRequest = {
+                GachaController.claimWelcomeBonus(10)
+                showWelcomeGiftDialog = false
+            },
+            title = { Text("Добро пожаловать в CircuitMaster!") },
+            text = {
+                Text(
+                    "Добро пожаловать в приложение! Вот вам 10 круток в качестве подарка за первый вход."
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        GachaController.claimWelcomeBonus(10)
+                        showWelcomeGiftDialog = false
+                    }
+                ) {
+                    Text("Принять")
+                }
+            }
+        )
+    }
+
     val formulas = remember {
         listOf(
             Triple("Закон Ома для участка цепи", "I = U / R", "Сила тока в участке цепи прямо пропорциональна напряжению и обратно пропорциональна его сопротивлению."),
