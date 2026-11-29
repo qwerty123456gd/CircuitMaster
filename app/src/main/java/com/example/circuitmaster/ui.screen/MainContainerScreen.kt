@@ -1,13 +1,23 @@
 package com.example.circuitmaster.ui.screen
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LibraryBooks
 import androidx.compose.material.icons.filled.Memory
@@ -18,16 +28,26 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.circuitmaster.data.model.TextbookPart
 import com.example.circuitmaster.data.repository.CircuitMasterRepository
+import com.example.circuitmaster.data.repository.CourseProgressController
 import com.example.circuitmaster.gacha.GachaCollectionScreen
 import com.example.circuitmaster.gacha.GachaController
 import com.example.circuitmaster.gacha.GachaScreen
+import com.example.circuitmaster.gacha.WeeklyLoginScreen
 import com.example.circuitmaster.simulator.CircuitSimulatorScreen
+import com.example.circuitmaster.ui.theme.ThemeController
+import com.example.circuitmaster.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import kotlin.random.Random
 
 enum class DrawerScreen(val title: String, val icon: ImageVector) {
     HOME("Главная", Icons.Default.Home),
@@ -37,7 +57,8 @@ enum class DrawerScreen(val title: String, val icon: ImageVector) {
     CALCULATOR("Калькулятор", Icons.Default.Calculate),
     SIMULATOR("Симулятор", Icons.Default.Memory),
     BANNER("Баннер", Icons.Default.AutoAwesome),
-    COLLECTION("Коллекция", Icons.Default.Star)
+    COLLECTION("Коллекция", Icons.Default.Star),
+    WEEKLY_LOGIN("Неделя", Icons.Default.DateRange)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -131,6 +152,7 @@ fun MainContainerScreen() {
                     DrawerScreen.SIMULATOR -> CircuitSimulatorScreen()
                     DrawerScreen.BANNER -> GachaScreen()
                     DrawerScreen.COLLECTION -> GachaCollectionScreen()
+                    DrawerScreen.WEEKLY_LOGIN -> WeeklyLoginScreen()
                 }
             }
 
@@ -329,6 +351,251 @@ fun HomeScreen() {
                 )
             }
         }
+
+        CoinFlipSimulatorCard()
+    }
+}
+
+private enum class CoinSide(val label: String) {
+    HEADS("Орёл"),
+    TAILS("Решка")
+}
+
+@Composable
+private fun CoinFlipSimulatorCard() {
+    val scope = rememberCoroutineScope()
+
+    var isFlipping by remember { mutableStateOf(false) }
+    var settledSide by remember { mutableStateOf(CoinSide.HEADS) }
+    var selectedPrediction by remember { mutableStateOf<CoinSide?>(null) }
+    var lastOutcomeText by remember { mutableStateOf("Нажмите «Подбросить», чтобы проверить удачу") }
+
+    val rotationY = remember { Animatable(0f) }
+    val offsetY = remember { Animatable(0f) }
+    val scale = remember { Animatable(1f) }
+
+    var headsCount by remember { mutableIntStateOf(0) }
+    var tailsCount by remember { mutableIntStateOf(0) }
+
+    val totalFlips = headsCount + tailsCount
+    val normalizedAngle = ((rotationY.value % 360f) + 360f) % 360f
+    val showingHeads = normalizedAngle < 90f || normalizedAngle > 270f
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "🪙 Подбрасывание монетки",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                if (totalFlips > 0) {
+                    TextButton(
+                        onClick = {
+                            if (!isFlipping) {
+                                headsCount = 0
+                                tailsCount = 0
+                                selectedPrediction = null
+                                lastOutcomeText = "Статистика сброшена"
+                            }
+                        },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                    ) {
+                        Text("Сброс", style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CoinSide.entries.forEach { side ->
+                    val isSelected = selectedPrediction == side
+                    if (isSelected) {
+                        Button(
+                            onClick = { if (!isFlipping) selectedPrediction = null },
+                            enabled = !isFlipping,
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                        ) {
+                            Text(text = "Ставка: ${side.label}", style = MaterialTheme.typography.labelLarge)
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = { if (!isFlipping) selectedPrediction = side },
+                            enabled = !isFlipping,
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                        ) {
+                            Text(text = side.label, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .height(140.dp)
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(92.dp)
+                        .graphicsLayer {
+                            translationY = offsetY.value
+                            scaleX = scale.value
+                            scaleY = scale.value
+                            this.rotationY = rotationY.value
+                            cameraDistance = 14f * density
+                        }
+                        .clip(CircleShape)
+                        .background(
+                            if (showingHeads) {
+                                Brush.linearGradient(
+                                    colors = listOf(Color(0xFFFDE047), Color(0xFFF59E0B))
+                                )
+                            } else {
+                                Brush.linearGradient(
+                                    colors = listOf(Color(0xFF93C5FD), Color(0xFF3B82F6))
+                                )
+                            }
+                        )
+                        .border(
+                            width = 3.dp,
+                            color = if (showingHeads) Color(0xFFFEF08A) else Color(0xFFDBEAFE),
+                            shape = CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = if (showingHeads) "ОРЁЛ" else "РЕШКА",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color(0xFF0F172A),
+                        modifier = Modifier.graphicsLayer {
+                            if (!showingHeads) {
+                                this.rotationY = 180f
+                            }
+                        }
+                    )
+                }
+            }
+
+            Text(
+                text = if (isFlipping) "Монетка в воздухе..." else lastOutcomeText,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Button(
+                onClick = {
+                    if (isFlipping) return@Button
+                    isFlipping = true
+                    val result = if (Random.nextBoolean()) CoinSide.HEADS else CoinSide.TAILS
+
+                    val currentBase = ((rotationY.value / 360f).toInt()) * 360f
+                    val targetFaceOffset = if (result == CoinSide.HEADS) 0f else 180f
+                    val finalRotation = currentBase + 360f * 4f + targetFaceOffset
+
+                    scope.launch {
+                        val spinJob = launch {
+                            rotationY.animateTo(
+                                targetValue = finalRotation,
+                                animationSpec = tween(durationMillis = 820, easing = FastOutSlowInEasing)
+                            )
+                        }
+                        val jumpJob = launch {
+                            offsetY.animateTo(
+                                targetValue = -46f,
+                                animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing)
+                            )
+                            offsetY.animateTo(
+                                targetValue = 0f,
+                                animationSpec = tween(durationMillis = 340, easing = LinearEasing)
+                            )
+                            offsetY.animateTo(
+                                targetValue = -9f,
+                                animationSpec = tween(durationMillis = 90, easing = FastOutSlowInEasing)
+                            )
+                            offsetY.animateTo(
+                                targetValue = 0f,
+                                animationSpec = tween(durationMillis = 90, easing = FastOutSlowInEasing)
+                            )
+                        }
+                        val scaleJob = launch {
+                            scale.animateTo(
+                                targetValue = 1.24f,
+                                animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing)
+                            )
+                            scale.animateTo(
+                                targetValue = 0.96f,
+                                animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing)
+                            )
+                            scale.animateTo(
+                                targetValue = 1.04f,
+                                animationSpec = tween(durationMillis = 90, easing = FastOutSlowInEasing)
+                            )
+                            scale.animateTo(
+                                targetValue = 1f,
+                                animationSpec = tween(durationMillis = 90, easing = FastOutSlowInEasing)
+                            )
+                        }
+
+                        spinJob.join()
+                        jumpJob.join()
+                        scaleJob.join()
+
+                        settledSide = result
+                        if (result == CoinSide.HEADS) headsCount++ else tailsCount++
+                        val guessNote = selectedPrediction?.let { guess ->
+                            if (guess == result) " • Угадали!" else " • Не угадали"
+                        }.orEmpty()
+                        lastOutcomeText = "Выпало: ${result.label}$guessNote"
+                        isFlipping = false
+                    }
+                },
+                enabled = !isFlipping,
+                modifier = Modifier.fillMaxWidth(0.75f)
+            ) {
+                Text(text = if (isFlipping) "Подбрасываем..." else "Подбросить монетку")
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                Text(
+                    text = "Орёл: $headsCount",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = "Решка: $tailsCount",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = "Всего: $totalFlips",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
     }
 }
 
@@ -347,6 +614,18 @@ fun ProfileProgressDialog(
     parts: List<TextbookPart>,
     onDismiss: () -> Unit
 ) {
+    val totalProgress = CourseProgressController.totalCourseProgress(parts)
+    val readingPercent = (CourseProgressController.totalReadingRatio(parts) * 50).toInt()
+    val totalPercent = (totalProgress * 100).toInt()
+
+    var isEditingProfile by remember { mutableStateOf(false) }
+    var nameDraft by remember(CourseProgressController.userName) {
+        mutableStateOf(CourseProgressController.userName)
+    }
+    var statusDraft by remember(CourseProgressController.userStatus) {
+        mutableStateOf(CourseProgressController.userStatus)
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Профиль и прогресс") },
@@ -354,23 +633,152 @@ fun ProfileProgressDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 400.dp)
+                    .heightIn(max = 420.dp)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text("Пользователь: Елизавета (Liza)", style = MaterialTheme.typography.titleMedium)
-                Text("Статус: Студент / Разработчик", style = MaterialTheme.typography.bodyMedium)
+                if (isEditingProfile) {
+                    OutlinedTextField(
+                        value = nameDraft,
+                        onValueChange = { nameDraft = it },
+                        label = { Text("Имя") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = statusDraft,
+                        onValueChange = { statusDraft = it },
+                        label = { Text("Статус") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                CourseProgressController.updateProfile(nameDraft, statusDraft)
+                                isEditingProfile = false
+                            },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Text("Сохранить", style = MaterialTheme.typography.labelMedium)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                nameDraft = CourseProgressController.userName
+                                statusDraft = CourseProgressController.userStatus
+                                isEditingProfile = false
+                            },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Text("Отмена", style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Пользователь: ${CourseProgressController.userName}",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(onClick = {
+                            nameDraft = CourseProgressController.userName
+                            statusDraft = CourseProgressController.userStatus
+                            isEditingProfile = true
+                        }) {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = "Изменить имя и статус"
+                            )
+                        }
+                    }
+                    Text(
+                        text = "Статус: ${CourseProgressController.userStatus}",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                Text("Трекер прогресса по всем главам:", style = MaterialTheme.typography.titleSmall)
-                LinearProgressIndicator(progress = { 0.09f }, modifier = Modifier.fillMaxWidth())
+
+                Text("Оформление:", style = MaterialTheme.typography.titleSmall)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    ThemeMode.entries.forEach { themeOption ->
+                        val selected = ThemeController.mode == themeOption
+                        if (selected) {
+                            Button(
+                                onClick = { ThemeController.updateMode(themeOption) },
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = themeOption.label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1
+                                )
+                            }
+                        } else {
+                            OutlinedButton(
+                                onClick = { ThemeController.updateMode(themeOption) },
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = themeOption.label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+
+                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                Text(
+                    text = "Трекер прогресса: $totalPercent% (чтение: $readingPercent% / 50%, тесты: 0% / 50%)",
+                    style = MaterialTheme.typography.titleSmall
+                )
+                LinearProgressIndicator(
+                    progress = { totalProgress },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                if (CourseProgressController.readSubchapterIds.isNotEmpty()) {
+                    OutlinedButton(
+                        onClick = { CourseProgressController.resetReadingProgress() },
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = "Сбросить прогресс чтения",
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                }
 
                 parts.forEach { part ->
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(part.title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    part.chapters.forEachIndexed { index, chapter ->
-                        val isCompleted = (part.id == "part_1" && index == 0)
-                        val statusText = if (isCompleted) "100% освоено" else "0% освоено"
-                        Text("• ${chapter.title}: $statusText", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        text = part.title,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    part.chapters.forEach { chapter ->
+                        val chapterPercent = (CourseProgressController.subchaptersReadingRatio(chapter.subchapters) * 100).toInt()
+                        Text(
+                            text = "• ${chapter.title}: $chapterPercent% освоено",
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 }
             }

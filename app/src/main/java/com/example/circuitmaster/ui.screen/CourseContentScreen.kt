@@ -1,31 +1,38 @@
 package com.example.circuitmaster.ui.screen
 
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.pdf.PdfRenderer
+import android.os.Environment
+import android.os.ParcelFileDescriptor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,6 +42,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,15 +51,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import com.example.circuitmaster.data.model.Subchapter
 import com.example.circuitmaster.data.model.TextbookPart
 import com.example.circuitmaster.data.repository.CircuitMasterRepository
+import com.example.circuitmaster.data.repository.CourseProgressController
+import java.io.File
+
+private const val CIRCUITS_SOURCE_DIR =
+    "C:/Users/User/AndroidStudioProjects/CircuitMaster/app/src/main/java/com/example/circuitmaster/circ"
 
 @Composable
 fun CourseContentScreen(
@@ -67,7 +83,7 @@ fun CourseContentScreen(
         }
     }
 
-    var selectedSubchapterId by remember(parts, initialSubchapterId) {
+    var selectedSubchapterId by remember(initialSubchapterId) {
         mutableStateOf(
             initialSubchapterId?.let { id ->
                 CircuitMasterRepository.findSubchapterById(id, parts)?.id
@@ -91,6 +107,7 @@ fun CourseContentScreen(
 
     val expandedPartIds = remember { mutableStateSetOf<String>() }
     val expandedChapterIds = remember { mutableStateSetOf<String>() }
+    val readSubchapterIds = CourseProgressController.readSubchapterIds
 
     if (selectedSubchapter != null) {
         SubchapterDetailView(
@@ -226,6 +243,7 @@ fun CourseContentScreen(
                                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                                 ) {
                                                     chapter.subchapters.forEach { sub ->
+                                                        val isRead = sub.id in readSubchapterIds
                                                         Card(
                                                             modifier = Modifier
                                                                 .fillMaxWidth()
@@ -235,11 +253,27 @@ fun CourseContentScreen(
                                                             )
                                                         ) {
                                                             Column(modifier = Modifier.padding(12.dp)) {
-                                                                Text(
-                                                                    text = sub.title,
-                                                                    style = MaterialTheme.typography.bodyMedium,
-                                                                    fontWeight = FontWeight.Medium
-                                                                )
+                                                                Row(
+                                                                    modifier = Modifier.fillMaxWidth(),
+                                                                    verticalAlignment = Alignment.CenterVertically,
+                                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                                ) {
+                                                                    Text(
+                                                                        text = sub.title,
+                                                                        style = MaterialTheme.typography.bodyMedium,
+                                                                        fontWeight = FontWeight.Medium,
+                                                                        modifier = Modifier.weight(1f)
+                                                                    )
+                                                                    if (isRead) {
+                                                                        Spacer(modifier = Modifier.width(8.dp))
+                                                                        Icon(
+                                                                            imageVector = Icons.Rounded.CheckCircle,
+                                                                            contentDescription = "Прочитано",
+                                                                            tint = MaterialTheme.colorScheme.primary,
+                                                                            modifier = Modifier.size(18.dp)
+                                                                        )
+                                                                    }
+                                                                }
                                                                 if (sub.terms.isNotEmpty()) {
                                                                     Spacer(modifier = Modifier.height(4.dp))
                                                                     Text(
@@ -305,6 +339,182 @@ private fun looksLikeFormulaLine(line: String): Boolean {
     return formulaMarkers.any { it in line }
 }
 
+@Composable
+private fun FormulaParagraphCard(
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer
+        )
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.padding(12.dp)
+        )
+    }
+}
+
+private data class PresentationTarget(
+    val chapterNum: String,
+    val subNum: String,
+    val relativePath: String
+)
+
+private fun resolvePresentationTarget(subchapter: Subchapter): PresentationTarget? {
+    val idMatch = Regex("""sub_(\d+)_(\d+)""").find(subchapter.id)
+    if (idMatch != null) {
+        val ch = idMatch.groupValues[1]
+        val sub = idMatch.groupValues[2]
+        return PresentationTarget(ch, sub, "circ/materials_shem/$ch/${ch}_$sub.pdf")
+    }
+    for (raw in listOf(subchapter.title, subchapter.id)) {
+        val match = Regex("""\b(\d+)[._](\d+)\b""").find(raw)
+        if (match != null) {
+            val ch = match.groupValues[1]
+            val sub = match.groupValues[2]
+            return PresentationTarget(ch, sub, "circ/materials_shem/$ch/${ch}_$sub.pdf")
+        }
+    }
+    return null
+}
+
+private fun candidateFileNames(target: PresentationTarget): List<String> {
+    val base = "${target.chapterNum}_${target.subNum}"
+    return listOf("$base.pdf", "${base}pdf", base)
+}
+
+private val presentationSubDirs = listOf(
+    "circ/materials_shem",
+    "materials_shem",
+    "circ/materials",
+    "materials",
+    "circ",
+    ""
+)
+
+private fun findExistingPresentationFile(context: Context, target: PresentationTarget): File? {
+    val names = candidateFileNames(target)
+    val subDirs = listOf(
+        "circ/materials_shem/${target.chapterNum}",
+        "materials_shem/${target.chapterNum}",
+        "circ/materials/${target.chapterNum}",
+        "materials/${target.chapterNum}"
+    ) + presentationSubDirs
+    val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+    val roots = buildList {
+        add(context.filesDir)
+        context.getExternalFilesDir(null)?.let { add(it) }
+        add(File("/sdcard"))
+        if (downloadsDir != null) add(downloadsDir)
+        add(File("/sdcard/Download"))
+    }
+
+    for (root in roots) {
+        for (subDir in subDirs) {
+            for (name in names) {
+                val candidate = if (subDir.isEmpty()) File(root, name) else File(root, "$subDir/$name")
+                if (candidate.exists() && candidate.isFile && candidate.length() > 0L) {
+                    return candidate
+                }
+            }
+        }
+    }
+    return null
+}
+
+private fun copyPresentationFromAssets(context: Context, target: PresentationTarget): File? {
+    val names = candidateFileNames(target)
+    val assetDirs = listOf(
+        "circ/materials_shem/${target.chapterNum}",
+        "materials_shem/${target.chapterNum}",
+        "circ/materials/${target.chapterNum}",
+        "materials/${target.chapterNum}"
+    ) + presentationSubDirs
+
+    for (dir in assetDirs) {
+        for (name in names) {
+            val assetPath = if (dir.isEmpty()) name else "$dir/$name"
+            val outFile = File(context.filesDir, "circ/materials_shem/${target.chapterNum}/$name")
+            val copied = runCatching {
+                context.assets.open(assetPath).use { input ->
+                    outFile.parentFile?.mkdirs()
+                    outFile.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                if (outFile.exists() && outFile.length() > 0L) outFile else null
+            }.getOrElse { null }
+            if (copied != null) {
+                return copied
+            }
+        }
+    }
+    return null
+}
+
+private fun locatePresentationFile(context: Context, target: PresentationTarget): File? {
+    return findExistingPresentationFile(context, target)
+        ?: copyPresentationFromAssets(context, target)
+}
+
+private fun openPresentationExternally(context: Context, pdfFile: File): Boolean {
+    return runCatching {
+        val authority = "${context.packageName}.fileprovider"
+        val uri = FileProvider.getUriForFile(context, authority, pdfFile)
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/pdf")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+        true
+    }.getOrElse { false }
+}
+
+private fun renderPresentationPages(pdfFile: File): List<Bitmap> {
+    val bitmaps = mutableListOf<Bitmap>()
+    var pfd: ParcelFileDescriptor? = null
+    var renderer: PdfRenderer? = null
+    try {
+        pfd = ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY)
+        renderer = PdfRenderer(pfd)
+        val densityDpi = 180
+        for (i in 0 until renderer.pageCount) {
+            renderer.openPage(i).use { page ->
+                val width = (page.width * densityDpi) / 72
+                val height = (page.height * densityDpi) / 72
+                val bitmap = Bitmap.createBitmap(
+                    width.coerceAtLeast(1),
+                    height.coerceAtLeast(1),
+                    Bitmap.Config.ARGB_8888
+                )
+                bitmap.eraseColor(android.graphics.Color.WHITE)
+                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                bitmaps.add(bitmap)
+            }
+        }
+    } catch (_: Exception) {
+        bitmaps.forEach { it.recycle() }
+        bitmaps.clear()
+    } finally {
+        try {
+            renderer?.close()
+        } catch (_: Exception) {
+        }
+        try {
+            pfd?.close()
+        } catch (_: Exception) {
+        }
+    }
+    return bitmaps
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SubchapterDetailView(
@@ -315,10 +525,40 @@ private fun SubchapterDetailView(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val listState = rememberLazyListState()
 
     LaunchedEffect(subchapter.id) {
         listState.scrollToItem(0)
+        CourseProgressController.markSubchapterRead(subchapter.id)
+    }
+
+    val presentationTarget = remember(subchapter.id, subchapter.title) {
+        resolvePresentationTarget(subchapter)
+    }
+
+    var foundPdfFile by remember(presentationTarget) {
+        mutableStateOf(
+            presentationTarget?.let { target ->
+                locatePresentationFile(context, target)
+            }
+        )
+    }
+
+    var isPresentationOpen by remember(subchapter.id) { mutableStateOf(false) }
+    var statusMessage by remember(subchapter.id) { mutableStateOf<String?>(null) }
+
+    val renderedPages = remember(isPresentationOpen, foundPdfFile) {
+        if (!isPresentationOpen || foundPdfFile == null) return@remember emptyList<Bitmap>()
+        renderPresentationPages(foundPdfFile!!)
+    }
+
+    DisposableEffect(renderedPages) {
+        onDispose {
+            renderedPages.forEach { bmp ->
+                if (!bmp.isRecycled) bmp.recycle()
+            }
+        }
     }
 
     val paragraphs = remember(subchapter.content) {
@@ -351,12 +591,40 @@ private fun SubchapterDetailView(
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
+            if (presentationTarget != null) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(10.dp))
+                Button(
+                    onClick = {
+                        val file = foundPdfFile ?: locatePresentationFile(context, presentationTarget).also {
+                            foundPdfFile = it
+                        }
+                        if (file == null) {
+                            statusMessage =
+                                "Файл для подглавы не найден на устройстве (${File(context.filesDir, presentationTarget.relativePath).absolutePath}).\nИсточник: $CIRCUITS_SOURCE_DIR/materials_shem/${presentationTarget.chapterNum}/${presentationTarget.chapterNum}_${presentationTarget.subNum}.pdf"
+                            return@Button
+                        }
+                        if (!openPresentationExternally(context, file)) {
+                            isPresentationOpen = !isPresentationOpen
+                            statusMessage = null
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PictureAsPdf,
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                    Text(
+                        text = if (isPresentationOpen) "Скрыть презентацию" else "Открыть презентацию"
+                    )
+                }
+            }
         }
 
-        items(paragraphs) { paragraph ->
-            if (looksLikeFormulaLine(paragraph)) {
-                FormulaParagraphCard(text = paragraph)
-            } else {
+        if (statusMessage != null) {
+            item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
@@ -364,11 +632,59 @@ private fun SubchapterDetailView(
                     )
                 ) {
                     Text(
-                        text = paragraph,
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = statusMessage!!,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(12.dp)
                     )
+                }
+            }
+        }
+
+        if (isPresentationOpen && renderedPages.isNotEmpty()) {
+            itemsIndexed(renderedPages) { index, pageBitmap ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = "Слайд ${index + 1} из ${renderedPages.size}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Image(
+                            bitmap = pageBitmap.asImageBitmap(),
+                            contentDescription = "Слайд ${index + 1}",
+                            contentScale = ContentScale.FillWidth,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+        } else {
+            items(paragraphs) { paragraph ->
+                if (looksLikeFormulaLine(paragraph)) {
+                    FormulaParagraphCard(text = paragraph)
+                } else {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    ) {
+                        Text(
+                            text = paragraph,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
                 }
             }
         }
@@ -455,48 +771,6 @@ private fun SubchapterDetailView(
                         Spacer(modifier = Modifier.weight(1f))
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun FormulaParagraphCard(text: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.75f)
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min)
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(4.dp)
-                    .fillMaxHeight()
-                    .clip(MaterialTheme.shapes.small)
-                    .background(MaterialTheme.colorScheme.primary)
-            )
-            Column(
-                modifier = Modifier.padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = "ФОРМУЛА / ПАРАМЕТРЫ",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontFamily = FontFamily.Monospace
-                    ),
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
             }
         }
     }
