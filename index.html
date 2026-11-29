@@ -8,21 +8,21 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="style.css">
-    <!-- PDF.js для мобильного рендеринга -->
+    <!-- PDF.js для рендеринга слайдов -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-</script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
 </head>
 <body class="bg-[#0f111a] text-gray-200 min-h-screen flex flex-col md:flex-row font-sans antialiased overflow-x-hidden">
 
     <!-- МОБИЛЬНЫЙ ХЕДЕР -->
     <header class="md:hidden flex items-center justify-between px-4 py-3 bg-[#161926] border-b border-gray-800/80 sticky top-0 z-30">
-        <button id="btn-open-drawer" class="p-2 text-gray-300 hover:text-white rounded-lg focus:outline-none">
+        <button id="btn-open-drawer" type="button" class="p-2 text-gray-300 hover:text-white rounded-lg focus:outline-none">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <h1 id="mobile-header-title" class="text-lg font-medium text-white">Главная</h1>
-        <button id="btn-profile-mobile" class="p-2 text-gray-300 hover:text-white rounded-lg focus:outline-none">
+        <button id="btn-profile-mobile" type="button" class="p-2 text-gray-300 hover:text-white rounded-lg focus:outline-none">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
         </button>
     </header>
@@ -37,27 +37,28 @@
                 </div>
                 <div>
                     <h2 class="text-xl font-bold tracking-tight text-white leading-none">CircuitMaster</h2>
-                    <span class="text-[11px] text-indigo-400 font-medium">Web v2.0</span>
+                    <span class="text-[11px] text-indigo-400 font-medium">Web v2.5</span>
                 </div>
             </div>
 
             <nav class="space-y-1">
                 <p class="px-3 text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-2">Разделы</p>
-                <button class="nav-item active" data-screen="main"><span class="text-lg">🏠</span><span>Главная</span></button>
-                <button class="nav-item" data-screen="course"><span class="text-lg">📖</span><span>Курс</span></button>
-                <button class="nav-item" data-screen="textbooks"><span class="text-lg">📚</span><span>Учебники</span></button>
-                <button class="nav-item" data-screen="tests"><span class="text-lg">📋</span><span>Задачки и тесты</span></button>
-                <button class="nav-item" data-screen="calculator"><span class="text-lg">🧮</span><span>Калькулятор</span></button>
-                <button class="nav-item" data-screen="charts"><span class="text-lg">📈</span><span>Графики и таблицы</span></button>
+                <button type="button" class="nav-item active" data-screen="main"><span class="text-lg">🏠</span><span>Главная</span></button>
+                <button type="button" class="nav-item" data-screen="course"><span class="text-lg">📖</span><span>Курс</span></button>
+                <button type="button" class="nav-item" data-screen="textbooks"><span class="text-lg">📚</span><span>Учебники</span></button>
+                <button type="button" class="nav-item" data-screen="tests"><span class="text-lg">📋</span><span>Задачки и тесты</span></button>
+                <button type="button" class="nav-item" data-screen="calculator"><span class="text-lg">🧮</span><span>Калькулятор</span></button>
+                <button type="button" class="nav-item" data-screen="charts"><span class="text-lg">📈</span><span>Графики и таблицы</span></button>
             </nav>
         </div>
 
         <div class="pt-4 border-t border-gray-800/60 hidden md:block">
-            <button id="btn-profile-desktop" class="w-full flex items-center space-x-3 p-2.5 rounded-xl bg-[#202538] hover:bg-[#282f46] transition-colors border border-gray-700/50">
-                <div class="w-8 h-8 rounded-full bg-indigo-600/30 text-indigo-400 flex items-center justify-center font-bold text-sm">E</div>
+            <button id="btn-profile-desktop" type="button" class="w-full flex items-center space-x-3 p-2.5 rounded-xl bg-[#202538] hover:bg-[#282f46] transition-colors border border-gray-700/50">
+                <div class="w-8 h-8 rounded-full bg-indigo-600/30 text-indigo-400 flex items-center justify-center font-bold text-sm flex-shrink-0">К</div>
                 <div class="text-left overflow-hidden">
-                    <p class="text-xs font-semibold text-gray-200 truncate">Елизавета (Liza)</p>
-                    <p class="text-[10px] text-gray-400 truncate">Студент / Разработчик</p>
+                    <p class="text-xs font-semibold text-gray-200 truncate">Курдюков Никита</p>
+                    <p class="text-[10px] text-indigo-300 truncate">Студент / Разработчик</p>
+                    <p id="sidebar-progress-sub" class="text-[10px] text-indigo-400 truncate">Пройдено: 0 / 78 (0%)</p>
                 </div>
             </button>
         </div>
@@ -71,7 +72,7 @@
             <div class="w-20 h-20 rounded-3xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-4xl shadow-2xl">⚡</div>
             <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight">CircuitMaster</h1>
             <p class="text-gray-400 text-lg max-w-md">Интерактивный справочник и обучающий курс по электротехнике и электронике</p>
-            <button id="btn-start" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3.5 px-8 rounded-2xl shadow-lg shadow-indigo-600/30 transition-all hover:scale-105 active:scale-95">Начать обучение</button>
+            <button id="btn-start" type="button" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3.5 px-8 rounded-2xl shadow-lg shadow-indigo-600/30 transition-all hover:scale-105 active:scale-95">Начать обучение</button>
         </section>
 
         <!-- 2. ГЛАВНАЯ -->
@@ -89,360 +90,794 @@
                         <div class="flex items-center space-x-2 text-amber-400 font-semibold mb-3"><span>💡</span><span>Интересный факт</span></div>
                         <p class="text-sm text-gray-300 leading-relaxed">Георг Ом опубликовал свой закон в 1827 году, но сначала его работы были проигнорированы.</p>
                     </div>
-                    <div class="mt-4 pt-4 border-t border-gray-800/80 text-xs text-gray-500">Система активна • v1.0</div>
+                    <div class="mt-4 pt-4 border-t border-gray-800/80 text-xs text-gray-500">Система активна • v2.5</div>
                 </div>
             </div>
         </section>
 
         <!-- 3. КУРС -->
-<section id="screen-course" class="screen hidden space-y-6">
-    <!-- Заголовок по центру -->
-    <div class="text-center hidden md:block">
-        <h2 class="text-2xl font-bold text-white">Обучающий курс</h2>
-    </div>
-
-   
-    <div id="course-menu-container" class="grid grid-cols-1 gap-6 max-w-4xl mx-auto items-start">
-        
-        <!-- ЧАСТЬ I -->
-<div class="bg-[#1a1e2c] border border-gray-800/80 rounded-2xl overflow-hidden shadow-lg w-full">
-    <button class="accordion-header w-full p-5 text-left flex justify-between items-center hover:bg-[#202538] transition-colors">
-        <div>
-            <h3 class="font-bold text-gray-100 text-base">Часть I. Электротехника</h3>
-        </div>
-        <span class="arrow text-gray-400 text-sm transition-transform duration-200">▲</span>
-    </button>
-    <div class="accordion-content p-4 space-y-3 bg-[#121420] border-t border-gray-800/60">
-        
-        <!-- § 1 -->
-        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-            <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 1.</span><span>Введение в электротехнику</span></span>
-                <span class="nested-arrow text-xs text-gray-400">▼</span>
-            </button>
-            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                <div onclick="openReader(0)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-                    <span>1.1. Основные понятия и определения</span>
-                    <span class="text-indigo-400 font-semibold">Читать →</span>
-                </div>
-                <div onclick="openReader(1)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-                    <span>1.2. Расчет электрических цепей и преобразования</span>
-                    <span class="text-indigo-400 font-semibold">Читать →</span>
-                </div>
-                <div onclick="openReader(2)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-                    <span>1.3. Электрические цепи постоянного тока</span>
-                    <span class="text-indigo-400 font-semibold">Читать →</span>
+        <section id="screen-course" class="screen hidden space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 max-w-4xl mx-auto">
+                <h2 class="text-2xl font-bold text-white">Обучающий курс</h2>
+                <div id="course-progress-badge" class="text-xs bg-indigo-500/15 text-indigo-300 px-3.5 py-1.5 rounded-full border border-indigo-500/30 font-medium">
+                    Пройдено тем: 0 из 78 (0%)
                 </div>
             </div>
-        </div>
 
-        <!-- § 2 -->
-<div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 2.</span><span>Синусоидальные и несинусоидальные токи</span></span>
-        <span class="nested-arrow text-xs text-gray-400">▼</span>
-    </button>
-    <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-        <div onclick="openReader(3)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>2.1. Цепи синусоидального тока</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(4)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>2.2. Комплексный вид синусоидальных величин</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(5)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>2.3. Электрические однофазные цепи</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(6)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>2.4. Трансформаторы и четырехполюсники</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(7)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>2.5. Периодические несинусоидальные токи</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(8)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>2.6. Электрические цепи</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-    </div>
-</div>
+            <div id="course-menu-container" class="grid grid-cols-1 gap-6 max-w-4xl mx-auto items-start">
 
- <!-- § 3 -->
-<div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 3.</span><span>Переходные процессы</span></span>
-        <span class="nested-arrow text-xs text-gray-400">▼</span>
-    </button>
-    <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-        <div onclick="openReader(9)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>3.1. Трехфазные цепи</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(10)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>3.2. Переходные процессы в линейных цепях</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(11)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>3.3. Методы анализа переходных процессов</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-    </div>
-</div>      
-
-<!-- § 4 -->
-<div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 4.</span><span>Подробный разбор методов расчета переходных процессов</span></span>
-        <span class="nested-arrow text-xs text-gray-400">▼</span>
-    </button>
-    <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-        <div onclick="openReader(12)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>4.1. Классический метод</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(13)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>4.2. Операторный метод</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(14)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>4.3. Смешанный метод</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(15)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>4.4. Спектральный метод</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(16)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>4.5. Метод интеграла Дюамеля</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(17)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>4.6. Метод переменного состояния</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-    </div>
-</div>      
-
-<!-- § 5 -->
-<div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 5.</span><span>Электрические машины</span></span>
-        <span class="nested-arrow text-xs text-gray-400">▼</span>
-    </button>
-    <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-        <div onclick="openReader(18)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>5.1. Принцип действия</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(19)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>5.2. Асинхронные машины</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(20)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>5.3. Синхронные машины</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(21)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>5.4. Машины постоянного тока</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(22)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>5.5. Классификация электрических машин</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-    </div>
-</div> 
-
-<!-- § 6 -->
-<div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 6.</span><span>Поля в электрических цепях</span></span>
-        <span class="nested-arrow text-xs text-gray-400">▼</span>
-    </button>
-    <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-        <div onclick="openReader(23)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>6.1. Виды полей</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(24)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>6.2. Магнетики</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(25)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>6.3. Магнитные цепи</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(26)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>6.4. Неразветленные магнитные цепи</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(27)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>6.5. Разветленные магнитные цепи</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(28)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>6.6. Цепи с феромагнитами</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-    </div>
-</div> 
-
-<!-- § 7 -->
-<div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 7.</span><span>Электрические цепи с индуктивностью и нелинейность цепей</span></span>
-        <span class="nested-arrow text-xs text-gray-400">▼</span>
-    </button>
-    <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-        <div onclick="openReader(29)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>7.1. Индуктивно связанные электрические цепи</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(30)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>7.2. Измерение электрических величин</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(31)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>7.3. Элементы систем управления и защиты электрических цепей</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(32)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>7.4. Нелинейные электрические цепи</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-        <div onclick="openReader(33)" class="p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
-            <span>7.5. Расчет нелинейных цепей</span>
-            <span class="text-indigo-400 font-semibold">Читать →</span>
-        </div>
-    </div>
-</div> 
-
-    </div>
-</div>
-
-        <!-- ЧАСТЬ II (Того же размера, строго под Частью I) -->
-        <div class="bg-[#1a1e2c] border border-gray-800/80 rounded-2xl overflow-hidden shadow-lg w-full">
-            <button class="accordion-header w-full p-5 text-left flex justify-between items-center hover:bg-[#202538] transition-colors">
-                <div>
-                    <h3 class="font-bold text-gray-100 text-base">Часть II. Схемотехника</h3>
-                    
-                </div>
-                <span class="arrow text-gray-400 text-sm transition-transform duration-200">▲</span>
-            </button>
-            <div class="accordion-content p-4 space-y-3 bg-[#121420] border-t border-gray-800/60">
-                
-                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 5.</span><span>Элементная база электронных устройств</span></span>
-                        <span class="nested-arrow text-xs text-gray-400">▼</span>
+                <!-- ЧАСТЬ I -->
+                <div class="bg-[#1a1e2c] border border-gray-800/80 rounded-2xl overflow-hidden shadow-lg w-full">
+                    <button type="button" class="accordion-header w-full p-5 text-left flex justify-between items-center hover:bg-[#202538] transition-colors">
+                        <div>
+                            <h3 class="font-bold text-gray-100 text-base">Часть I. Электротехника</h3>
+                        </div>
+                        <span class="arrow text-gray-400 text-sm transition-transform duration-200">▲</span>
                     </button>
-                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                        <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">5.1. Полупроводниковые диоды</div>
-                        <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">5.2. Биполярные и полевые транзисторы</div>
+                    <div class="accordion-content p-4 space-y-3 bg-[#121420] border-t border-gray-800/60">
+
+                        <!-- § 1 -->
+                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                            <button type="button" class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 1.</span><span>Введение в электротехнику</span></span>
+                                <span class="nested-arrow text-xs text-gray-400">▼</span>
+                            </button>
+                            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                                <div onclick="openReader(0)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>1.1. Основные понятия и определения</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="0" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(1)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>1.2. Расчет электрических цепей и преобразования</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="1" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(2)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>1.3. Электрические цепи постоянного тока</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="2" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- § 2 -->
+                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                            <button type="button" class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 2.</span><span>Синусоидальные и несинусоидальные токи</span></span>
+                                <span class="nested-arrow text-xs text-gray-400">▼</span>
+                            </button>
+                            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                                <div onclick="openReader(3)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>2.1. Цепи синусоидального тока</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="3" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(4)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>2.2. Комплексный вид синусоидальных величин</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="4" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(5)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>2.3. Электрические однофазные цепи</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="5" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(6)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>2.4. Трансформаторы и четырехполюсники</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="6" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(7)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>2.5. Периодические несинусоидальные токи</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="7" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(8)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>2.6. Электрические цепи</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="8" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- § 3 -->
+                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                            <button type="button" class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 3.</span><span>Переходные процессы</span></span>
+                                <span class="nested-arrow text-xs text-gray-400">▼</span>
+                            </button>
+                            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                                <div onclick="openReader(9)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>3.1. Трехфазные цепи</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="9" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(10)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>3.2. Переходные процессы в линейных цепях</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="10" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(11)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>3.3. Методы анализа переходных процессов</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="11" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- § 4 -->
+                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                            <button type="button" class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 4.</span><span>Подробный разбор методов расчета переходных процессов</span></span>
+                                <span class="nested-arrow text-xs text-gray-400">▼</span>
+                            </button>
+                            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                                <div onclick="openReader(12)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>4.1. Классический метод</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="12" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(13)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>4.2. Операторный метод</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="13" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(14)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>4.3. Смешанный метод</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="14" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(15)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>4.4. Спектральный метод</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="15" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(16)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>4.5. Метод интеграла Дюамеля</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="16" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(17)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>4.6. Метод переменного состояния</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="17" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- § 5 -->
+                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                            <button type="button" class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 5.</span><span>Электрические машины</span></span>
+                                <span class="nested-arrow text-xs text-gray-400">▼</span>
+                            </button>
+                            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                                <div onclick="openReader(18)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>5.1. Принцип действия</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="18" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(19)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>5.2. Асинхронные машины</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="19" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(20)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>5.3. Синхронные машины</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="20" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(21)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>5.4. Машины постоянного тока</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="21" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(22)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>5.5. Классификация электрических машин</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="22" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- § 6 -->
+                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                            <button type="button" class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 6.</span><span>Поля в электрических цепях</span></span>
+                                <span class="nested-arrow text-xs text-gray-400">▼</span>
+                            </button>
+                            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                                <div onclick="openReader(23)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>6.1. Виды полей</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="23" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(24)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>6.2. Магнетики</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="24" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(25)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>6.3. Магнитные цепи</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="25" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(26)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>6.4. Неразветленные магнитные цепи</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="26" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(27)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>6.5. Разветленные магнитные цепи</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="27" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(28)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>6.6. Цепи с феромагнитами</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="28" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- § 7 -->
+                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                            <button type="button" class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 7.</span><span>Электрические цепи с индуктивностью и нелинейность цепей</span></span>
+                                <span class="nested-arrow text-xs text-gray-400">▼</span>
+                            </button>
+                            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                                <div onclick="openReader(29)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>7.2. Индуктивно связанные электрические цепи</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="29" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(30)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>7.3. Измерение электрических величин</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="30" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(31)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>7.4. Элементы систем управления и защиты электрических цепей</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="31" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(32)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>7.5. Нелинейные электрические цепи</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="32" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(33)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>7.6. Расчет нелинейных цепей</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="33" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
 
-                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 6.</span><span>Источники вторичного электропитания</span></span>
-                        <span class="nested-arrow text-xs text-gray-400">▼</span>
+                <!-- ЧАСТЬ II -->
+                <div class="bg-[#1a1e2c] border border-gray-800/80 rounded-2xl overflow-hidden shadow-lg w-full">
+                    <button type="button" class="accordion-header w-full p-5 text-left flex justify-between items-center hover:bg-[#202538] transition-colors">
+                        <div>
+                            <h3 class="font-bold text-gray-100 text-base">Часть II. Схемотехника</h3>
+                        </div>
+                        <span class="arrow text-gray-400 text-sm transition-transform duration-200">▲</span>
                     </button>
-                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                        <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">6.1. Выпрямители и сглаживающие фильтры</div>
-                        <div class="p-2 bg-[#1a1e2c] hover:bg-[#202538] rounded-lg cursor-pointer">6.2. Стабилизаторы напряжения</div>
-                    </div>
-                </div>
+                    <div class="accordion-content p-4 space-y-3 bg-[#121420] border-t border-gray-800/60">
 
-                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 7.</span><span>Усилители сигналов</span></span>
-                        <span class="nested-arrow text-xs text-gray-400">▼</span>
-                    </button>
-                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                        <div class="p-2 bg-[#1a1e2c] rounded-lg cursor-pointer">7.1. Основные параметры усилителей</div>
-                    </div>
-                </div>
+                        <!-- § 1. -->
+                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                            <button type="button" class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 1.</span><span>Введение в схемотехнику</span></span>
+                                <span class="nested-arrow text-xs text-gray-400">▼</span>
+                            </button>
+                            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                                <div onclick="openReader(34)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>1.1. Полупроводники и их свойства</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="34" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(35)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>1.2. Полупроводниковые диоды</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="35" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(36)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>1.3. Виды диодов</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="36" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(37)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>1.4. Рабочая точка диодов и их соединения</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="37" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 8.</span><span>Импульсные устройства</span></span>
-                        <span class="nested-arrow text-xs text-gray-400">▼</span>
-                    </button>
-                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                        <div class="p-2 bg-[#1a1e2c] rounded-lg cursor-pointer">8.1. Формирователи импульсов</div>
-                    </div>
-                </div>
+                        <!-- § 2. -->
+                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                            <button type="button" class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 2.</span><span>Транзисторы и их виды</span></span>
+                                <span class="nested-arrow text-xs text-gray-400">▼</span>
+                            </button>
+                            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                                <div onclick="openReader(38)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>2.1. Обозначение транзисторов</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="38" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(39)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>2.2. Биполярные транзисторы</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="39" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(40)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>2.3. Определение рабочей точки биполярного транзистора</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="40" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(41)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>2.4. Транзистор как четырехполюсник</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="41" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(42)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>2.5. Полевые транзисторы</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="42" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(43)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>2.6. Определение рабочей точки полевого транзистора</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="43" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(44)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>2.7. Тиристоры</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="44" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 9.</span><span>Цифровая электроника</span></span>
-                        <span class="nested-arrow text-xs text-gray-400">▼</span>
-                    </button>
-                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                        <div class="p-2 bg-[#1a1e2c] rounded-lg cursor-pointer">9.1. Логические элементы</div>
-                    </div>
-                </div>
+                        <!-- § 3. -->
+                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                            <button type="button" class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 3.</span><span>Микросхемы</span></span>
+                                <span class="nested-arrow text-xs text-gray-400">▼</span>
+                            </button>
+                            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                                <div onclick="openReader(45)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>3.1. Интегральные микросхемы</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="45" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(46)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>3.2. Типы логики</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="46" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(47)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>3.3. Усилительные устройства</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="47" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(48)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>3.4. Стабилизация рабочей точки</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="48" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(49)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>3.5. Электронные усилители</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="49" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(50)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>3.6. Многокаскадные электронные усилители</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="50" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(51)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>3.7. Виды многокаскадные связи</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="51" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(52)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>3.8. Режимы работы усилителей</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="52" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(53)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>3.9. Операционные усилители</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="53" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(54)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>3.10. Схемы операционных усилителей</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="54" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(55)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>3.11. Интегратор на операционном усилителе</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="55" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(56)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>3.12. Электрические фильтры</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="56" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 10.</span><span>Микропроцессорные средства</span></span>
-                        <span class="nested-arrow text-xs text-gray-400">▼</span>
-                    </button>
-                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                        <div class="p-2 bg-[#1a1e2c] rounded-lg cursor-pointer">10.1. Архитектура микроконтроллеров</div>
-                    </div>
-                </div>
+                        <!-- § 4. -->
+                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                            <button type="button" class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 4.</span><span>Генераторы и распределенные цепи</span></span>
+                                <span class="nested-arrow text-xs text-gray-400">▼</span>
+                            </button>
+                            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                                <div onclick="openReader(57)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>4.1. Электронные генераторы</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="57" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(58)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>4.2. Цепи с распределнными параметрами</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="58" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-                <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
-                    <button class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
-                        <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 11.</span><span>Промышленные приборы</span></span>
-                        <span class="nested-arrow text-xs text-gray-400">▼</span>
-                    </button>
-                    <div class="nested-content p-2.5 space-y-1.5 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
-                        <div class="p-2 bg-[#1a1e2c] rounded-lg cursor-pointer">11.1. Датчики и измерительные системы</div>
+                        <!-- § 5. -->
+                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                            <button type="button" class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 5.</span><span>Модуляция и демодуляция сигналов</span></span>
+                                <span class="nested-arrow text-xs text-gray-400">▼</span>
+                            </button>
+                            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                                <div onclick="openReader(59)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>5.1. Звуковые сигналы</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="59" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(60)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>5.2. Модуляция сигналов</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="60" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(61)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>5.3. Демодуляция сигналов</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="61" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- § 6. -->
+                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                            <button type="button" class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 6.</span><span>Виды сигналов и преобразователи</span></span>
+                                <span class="nested-arrow text-xs text-gray-400">▼</span>
+                            </button>
+                            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                                <div onclick="openReader(62)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>6.1. Классификация сигналов</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="62" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(63)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>6.2. Цифро-аналоговые преобразователи</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="63" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(64)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>6.3. Аналого-цифровые преобразователи</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="64" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- § 7. -->
+                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                            <button type="button" class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 7.</span><span>Комбинационные цифровые устройства</span></span>
+                                <span class="nested-arrow text-xs text-gray-400">▼</span>
+                            </button>
+                            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                                <div onclick="openReader(65)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>7.1. Цифровые устройства</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="65" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(66)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>7.2. Типы логик на транзисторах</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="66" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(67)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>7.3. Сумматоры</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="67" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(68)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>7.4. Шифраторы и дешифраторы</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="68" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(69)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>7.5. Преобразователи</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="69" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(70)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>7.6. Мультиплексоры и демультиплексторы</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="70" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(71)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>7.7. Коммутатор</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="71" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- § 8. -->
+                        <div class="nested-accordion border border-gray-800 rounded-xl overflow-hidden bg-[#1a1e2c]">
+                            <button type="button" class="nested-header w-full p-3 text-left flex justify-between items-center hover:bg-[#202538] text-sm text-gray-200">
+                                <span class="flex items-center space-x-2"><span class="text-indigo-400 font-bold">§ 8.</span><span>Последовательностные цифровые устройства</span></span>
+                                <span class="nested-arrow text-xs text-gray-400">▼</span>
+                            </button>
+                            <div class="nested-content p-2.5 space-y-2 bg-[#161926] border-t border-gray-800/60 text-xs text-gray-300">
+                                <div onclick="openReader(72)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>8.1. Триггеры</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="72" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(73)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>8.2. Счетчики</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="73" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(74)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>8.3. Регистры</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="74" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(75)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>8.4. Запоминаюшие устройства</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="75" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(76)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>8.5. Флэш-память</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="76" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                                <div onclick="openReader(77)" class="lesson-row p-3 bg-[#1a1e2c] hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-transparent rounded-xl cursor-pointer transition-all flex justify-between items-center">
+                                    <span>8.6. Иерархия запоминающих устройств ЭВМ</span>
+                                    <div class="flex items-center space-x-3">
+                                        <span data-lesson-badge="77" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 text-gray-400">Не изучено</span>
+                                        <span class="text-indigo-400 font-semibold">Читать →</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
 
             </div>
-        </div>
 
-    </div>
+            <!-- Режим чтения (один слайд для ПК и телефона) -->
+            <div id="course-reader-view" class="hidden space-y-4 max-w-5xl mx-auto">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-[#1a1e2c] border border-gray-800 p-4 rounded-2xl gap-3">
+                    <div>
+                        <button type="button" onclick="closeReader()" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium mb-1 flex items-center space-x-1">
+                            <span>← Вернуться к списку курса</span>
+                        </button>
+                        <h3 id="reader-title" class="text-lg font-bold text-white">Название параграфа</h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                        <span id="reader-completion-hint" class="px-3 py-2 bg-[#121420] text-gray-400 rounded-xl text-xs font-medium border border-gray-800">
+                            Просмотрите все страницы пункта для засчитывания
+                        </span>
+                        <button type="button" onclick="prevLesson()" class="px-4 py-2 bg-[#202538] hover:bg-[#282f46] text-gray-200 rounded-xl text-xs font-medium border border-gray-700/50 transition-colors">
+                            ← Пред. тема
+                        </button>
+                        <button id="next-btn" type="button" onclick="nextLesson()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition-colors shadow-lg shadow-indigo-600/20">
+                            След. тема →
+                        </button>
+                    </div>
+                </div>
 
-    <!-- Режим чтения (полноэкранный просмотрщик с верхней панелью) -->
-    <div id="course-reader-view" class="hidden space-y-4 max-w-5xl mx-auto">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-[#1a1e2c] border border-gray-800 p-4 rounded-2xl gap-3">
-            <div>
-                <button onclick="closeReader()" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium mb-1 flex items-center space-x-1">
-                    <span>← Вернуться к списку курса</span>
-                </button>
-                <h3 id="reader-title" class="text-lg font-bold text-white">Название параграфа</h3>
+                <!-- Контейнер слайда -->
+                <div id="slide-container" class="w-full min-h-[65vh] bg-[#121420] rounded-2xl border border-gray-800 p-3 sm:p-6 flex flex-col items-center justify-center shadow-2xl relative gap-3">
+                    <p id="slide-status" class="text-xs text-indigo-400 py-2 text-center">Загрузка слайда...</p>
+                    <canvas id="pdf-slide-canvas" class="max-w-full h-auto rounded-lg shadow-lg bg-white hidden"></canvas>
+                    <div id="pdf-error-actions" class="hidden flex-wrap items-center justify-center gap-2 pt-1">
+                        <button type="button" onclick="updateReaderContent()" class="px-3.5 py-2 bg-[#202538] hover:bg-[#282f46] text-gray-200 rounded-xl text-xs font-medium border border-gray-700/50 transition-colors">
+                            Повторить загрузку
+                        </button>
+                        <a id="pdf-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 rounded-xl text-xs font-medium border border-indigo-500/30 transition-colors">
+                            Открыть PDF напрямую ↗
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Нижняя панель переключения слайдов -->
+                <div class="flex items-center justify-between bg-[#1a1e2c] border border-gray-800 p-3 sm:p-4 rounded-2xl">
+                    <button id="btn-prev-slide" type="button" onclick="prevSlide()" class="px-4 py-2 bg-[#202538] hover:bg-[#282f46] disabled:opacity-40 disabled:pointer-events-none text-gray-200 rounded-xl text-xs font-medium border border-gray-700/50 transition-colors">
+                        ← Пред. слайд
+                    </button>
+                    <span id="slide-counter" class="text-xs sm:text-sm font-mono text-gray-300">Слайд 1 из 1 (просмотрено 0/1)</span>
+                    <button id="btn-next-slide" type="button" onclick="nextSlide()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:pointer-events-none text-white rounded-xl text-xs font-medium transition-colors shadow-lg shadow-indigo-600/20">
+                        След. слайд →
+                    </button>
+                </div>
             </div>
-            <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
-                <button onclick="prevLesson()" class="px-4 py-2 bg-[#202538] hover:bg-[#282f46] text-gray-200 rounded-xl text-xs font-medium border border-gray-700/50 transition-colors">
-                    ← Назад
-                </button>
-                <button id="next-btn" onclick="nextLesson()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition-colors shadow-lg shadow-indigo-600/20">
-                    Вперед →
-                </button>
-            </div>
-        </div>
-
-        <!-- Контейнер читалки -->
-<div class="w-full h-[78vh] bg-[#121420] rounded-2xl border border-gray-800 overflow-y-auto shadow-2xl relative">
-    
-    <!-- ДЛЯ ПК: Обычный iframe (скрыт на мобилках) -->
-    <iframe id="reader-iframe" src="" class="w-full h-full border-0 hidden md:block"></iframe>
-
-    <!-- ДЛЯ ТЕЛЕФОНОВ: Вертикальный скролл страниц (скрыт на ПК) -->
-    <div id="pdf-mobile-container" class="block md:hidden p-4 space-y-4 text-center">
-        <p class="text-xs text-gray-400 py-2">Загрузка страниц документа...</p>
-    </div>
-
-</div>
-</section>
+        </section>
 
         <!-- 4. УЧЕБНИКИ -->
         <section id="screen-textbooks" class="screen hidden space-y-6">
@@ -471,8 +906,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                
-                <!-- Левая колонка: Инженерный калькулятор (5 колонок из 12) -->
                 <div class="lg:col-span-5 bg-[#1a1e2c] border border-gray-800/80 p-5 rounded-3xl shadow-xl space-y-4">
                     <div class="flex items-center justify-between text-xs text-gray-400 font-medium px-1">
                         <span>Инженерный ввод</span>
@@ -482,52 +915,49 @@
                         <span id="calc-display" class="text-3xl font-mono text-white tracking-wider block truncate">0</span>
                     </div>
 
-                    <!-- Сетка инженерных и базовых кнопок -->
                     <div class="grid grid-cols-4 gap-2">
-                        <button class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcAppend('(')">(</button>
-                        <button class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcAppend(')')">)</button>
-                        <button class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcSquare()">x²</button>
-                        <button class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcSqrt()">√</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcAppend('(')">(</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcAppend(')')">)</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcSquare()">x²</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcSqrt()">√</button>
 
-                        <button class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('sin')">sin</button>
-                        <button class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('cos')">cos</button>
-                        <button class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('tan')">tan</button>
-                        <button class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcAppend('**')">xʸ</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('sin')">sin</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('cos')">cos</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('tan')">tan</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcAppend('**')">xʸ</button>
 
-                        <button class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('exp')">eˣ</button>
-                        <button class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('ln')">ln</button>
-                        <button class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcAppend('3.14159')">π</button>
-                        <button class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('abs')">|x|</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('exp')">eˣ</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('ln')">ln</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcAppend('3.14159')">π</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('abs')">|x|</button>
 
-                        <button class="btn-calc bg-red-500/20 text-red-400 hover:bg-red-500/30 text-xs" onclick="calcClear()">C</button>
-                        <button class="btn-calc bg-red-500/20 text-red-400 hover:bg-red-500/30 text-xs" onclick="calcBackspace()">⌫</button>
-                        <button class="btn-calc bg-gray-800 text-gray-300 text-xs" onclick="calcAppend('%')">%</button>
-                        <button class="btn-calc bg-indigo-600/30 text-indigo-300 hover:bg-indigo-600/40 text-xs" onclick="calcAppend('/')">÷</button>
-                        
-                        <button class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('7')">7</button>
-                        <button class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('8')">8</button>
-                        <button class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('9')">9</button>
-                        <button class="btn-calc bg-indigo-600/30 text-indigo-300 hover:bg-indigo-600/40" onclick="calcAppend('*')">×</button>
-                        
-                        <button class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('4')">4</button>
-                        <button class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('5')">5</button>
-                        <button class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('6')">6</button>
-                        <button class="btn-calc bg-indigo-600/30 text-indigo-300 hover:bg-indigo-600/40" onclick="calcAppend('-')">-</button>
-                        
-                        <button class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('1')">1</button>
-                        <button class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('2')">2</button>
-                        <button class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('3')">3</button>
-                        <button class="btn-calc bg-indigo-600/30 text-indigo-300 hover:bg-indigo-600/40" onclick="calcAppend('+')">+</button>
-                        
-                        <button class="btn-calc bg-[#202538] text-white hover:bg-gray-700 col-span-2" onclick="calcAppend('0')">0</button>
-                        <button class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('.')">.</button>
-                        <button class="btn-calc bg-indigo-600 text-white font-bold hover:bg-indigo-500 shadow-lg shadow-indigo-600/30" onclick="calcSolve()">=</button>
+                        <button type="button" class="btn-calc bg-red-500/20 text-red-400 hover:bg-red-500/30 text-xs" onclick="calcClear()">C</button>
+                        <button type="button" class="btn-calc bg-red-500/20 text-red-400 hover:bg-red-500/30 text-xs" onclick="calcBackspace()">⌫</button>
+                        <button type="button" class="btn-calc bg-gray-800 text-gray-300 text-xs" onclick="calcAppend('%')">%</button>
+                        <button type="button" class="btn-calc bg-indigo-600/30 text-indigo-300 hover:bg-indigo-600/40 text-xs" onclick="calcAppend('/')">÷</button>
+
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('7')">7</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('8')">8</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('9')">9</button>
+                        <button type="button" class="btn-calc bg-indigo-600/30 text-indigo-300 hover:bg-indigo-600/40" onclick="calcAppend('*')">×</button>
+
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('4')">4</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('5')">5</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('6')">6</button>
+                        <button type="button" class="btn-calc bg-indigo-600/30 text-indigo-300 hover:bg-indigo-600/40" onclick="calcAppend('-')">-</button>
+
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('1')">1</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('2')">2</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('3')">3</button>
+                        <button type="button" class="btn-calc bg-indigo-600/30 text-indigo-300 hover:bg-indigo-600/40" onclick="calcAppend('+')">+</button>
+
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700 col-span-2" onclick="calcAppend('0')">0</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('.')">.</button>
+                        <button type="button" class="btn-calc bg-indigo-600 text-white font-bold hover:bg-indigo-500 shadow-lg shadow-indigo-600/30" onclick="calcSolve()">=</button>
                     </div>
                 </div>
 
-                <!-- Правая колонка: Электротехнические расчеты -->
                 <div class="lg:col-span-7 space-y-6">
-                    
                     <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-4">
                         <div class="flex items-center justify-between border-b border-gray-800/80 pb-3">
                             <h3 class="font-bold text-gray-100 flex items-center space-x-2">
@@ -550,7 +980,7 @@
                                 <input type="number" id="ohm-i" placeholder="Результат / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                             </div>
                         </div>
-                        <button onclick="calculateOhm()" class="w-full py-2.5 bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 font-medium rounded-xl text-sm transition-colors border border-indigo-500/30">
+                        <button type="button" onclick="calculateOhm()" class="w-full py-2.5 bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 font-medium rounded-xl text-sm transition-colors border border-indigo-500/30">
                             Рассчитать
                         </button>
                         <p id="ohm-result" class="text-xs text-indigo-400 text-center font-mono min-h-[16px]"></p>
@@ -575,10 +1005,10 @@
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-3 pt-1">
-                            <button onclick="calcResistors('series')" class="py-2.5 bg-[#202538] hover:bg-[#282f46] text-gray-200 font-medium rounded-xl text-xs transition-colors border border-gray-700/50">
+                            <button type="button" onclick="calcResistors('series')" class="py-2.5 bg-[#202538] hover:bg-[#282f46] text-gray-200 font-medium rounded-xl text-xs transition-colors border border-gray-700/50">
                                 Последовательно (R1 + R2)
                             </button>
-                            <button onclick="calcResistors('parallel')" class="py-2.5 bg-[#202538] hover:bg-[#282f46] text-gray-200 font-medium rounded-xl text-xs transition-colors border border-gray-700/50">
+                            <button type="button" onclick="calcResistors('parallel')" class="py-2.5 bg-[#202538] hover:bg-[#282f46] text-gray-200 font-medium rounded-xl text-xs transition-colors border border-gray-700/50">
                                 Параллельно
                             </button>
                         </div>
@@ -587,9 +1017,7 @@
                             <span id="res-result" class="text-lg font-bold font-mono text-emerald-400">0 Ом</span>
                         </div>
                     </div>
-
                 </div>
-
             </div>
         </section>
 
@@ -602,30 +1030,46 @@
 
     </main>
 
-    <!-- МОДАЛЬНОЕ ОКНО ПРОФИЛЯ -->
+    <!-- МОДАЛЬНОЕ ОКНО ПРОФИЛЯ И ПРОГРЕССА -->
     <div id="profile-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden z-50 items-center justify-center p-4">
         <div class="bg-[#1a1e2c] rounded-3xl w-full max-w-md p-6 border border-gray-800 shadow-2xl space-y-5">
             <div class="flex justify-between items-center border-b border-gray-800/80 pb-4">
                 <h3 class="text-xl font-bold text-white">Профиль и прогресс</h3>
-                <button id="btn-close-profile" class="text-gray-400 hover:text-white p-1">✕</button>
+                <button id="btn-close-profile" type="button" class="text-gray-400 hover:text-white p-1">✕</button>
             </div>
-            
+
             <div class="space-y-2 text-sm">
-                <p class="text-gray-300"><span class="text-gray-400">Пользователь:</span> <strong class="text-white">Елизавета (Liza)</strong></p>
+                <p class="text-gray-300"><span class="text-gray-400">Пользователь:</span> <strong class="text-white">Курдюков Никита</strong></p>
                 <p class="text-gray-300"><span class="text-gray-400">Статус:</span> <span class="bg-indigo-500/20 text-indigo-300 px-2.5 py-0.5 rounded-full text-xs font-medium border border-indigo-500/30">Студент / Разработчик</span></p>
             </div>
 
-            <div class="space-y-2 pt-2">
+            <div class="space-y-2 pt-1">
                 <div class="flex justify-between text-xs font-medium">
-                    <span class="text-gray-400">Трекер прогресса по всем главам:</span>
-                    <span class="text-indigo-400">9%</span>
+                    <span class="text-gray-400">Трекер прогресса по всем темам:</span>
+                    <span id="profile-progress-text" class="text-indigo-400 font-mono">0 / 78 (0%)</span>
                 </div>
-                <div class="w-full bg-[#121420] h-2 rounded-full overflow-hidden border border-gray-800">
-                    <div class="bg-indigo-500 h-full w-[9%]"></div>
+                <div class="w-full bg-[#121420] h-2.5 rounded-full overflow-hidden border border-gray-800">
+                    <div id="profile-progress-bar" class="bg-indigo-500 h-full transition-all duration-300" style="width: 0%;"></div>
                 </div>
+                <p id="profile-current-lesson-pages" class="text-[11px] text-gray-500">Пункт засчитывается после просмотра всех страниц выбранного пункта.</p>
             </div>
 
-            <button id="btn-close-profile-bottom" class="w-full py-3 bg-[#202538] hover:bg-[#282f46] text-gray-200 rounded-xl text-sm font-medium transition-colors border border-gray-700/50">Закрыть</button>
+            <p id="progress-status-message" class="text-xs text-emerald-400 min-h-[16px]"></p>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+                <button id="btn-export-progress" type="button" class="flex-1 py-2.5 px-3 bg-[#202538] hover:bg-[#282f46] text-gray-200 rounded-xl text-xs font-medium transition-colors border border-gray-700/50">
+                    Скачать прогресс (.json)
+                </button>
+                <button id="btn-import-progress" type="button" class="flex-1 py-2.5 px-3 bg-[#202538] hover:bg-[#282f46] text-gray-200 rounded-xl text-xs font-medium transition-colors border border-gray-700/50 text-center cursor-pointer">
+                    Загрузить (.json)
+                </button>
+                <input type="file" id="input-import-progress" accept=".json,application/json,text/plain" class="hidden">
+                <button id="btn-reset-progress" type="button" class="w-full py-2 px-3 bg-red-500/15 hover:bg-red-500/25 text-red-400 rounded-xl text-xs font-medium transition-colors border border-red-500/30">
+                    Сбросить прогресс
+                </button>
+            </div>
+
+            <button id="btn-close-profile-bottom" type="button" class="w-full py-3 bg-[#202538] hover:bg-[#282f46] text-gray-200 rounded-xl text-sm font-medium transition-colors border border-gray-700/50">Закрыть</button>
         </div>
     </div>
 
