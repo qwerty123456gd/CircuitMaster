@@ -961,29 +961,6 @@ function calculateOhm() {
     }
 }
 
-function calcResistors(type) {
-    const r1 = parseFloat(document.getElementById('res-r1').value);
-    const r2 = parseFloat(document.getElementById('res-r2').value);
-    const resResult = document.getElementById('res-result');
-
-    if (isNaN(r1) || isNaN(r2)) {
-        resResult.textContent = 'Введите значения R1 и R2';
-        return;
-    }
-
-    if (type === 'series') {
-        let req = r1 + r2;
-        resResult.textContent = `${req.toFixed(2)} Ом (Последовательно)`;
-    } else if (type === 'parallel') {
-        if (r1 + r2 === 0) {
-            resResult.textContent = 'Деление на ноль';
-            return;
-        }
-        let req = (r1 * r2) / (r1 + r2);
-        resResult.textContent = `${req.toFixed(2)} Ом (Параллельно)`;
-    }
-}
-
 function openReader(index) {
     currentLessonIndex = index;
     document.getElementById('course-menu-container').classList.add('hidden');
@@ -3375,4 +3352,179 @@ document.addEventListener('DOMContentLoaded', () => {
             jumpToBookPageFromInput();
         }
     });
+});
+
+// --- ГЛАВНАЯ: КОНВЕРТЕР ПРИСТАВОК СИ ---
+    const siPrefixes = [
+        { symbol: 'Г', name: 'гига (10⁹)', factor: 1e9 },
+        { symbol: 'М', name: 'мега (10⁶)', factor: 1e6 },
+        { symbol: 'к', name: 'кило (10³)', factor: 1e3 },
+        { symbol: '',  name: 'без приставки (10⁰)', factor: 1 },
+        { symbol: 'м', name: 'милли (10⁻³)', factor: 1e-3 },
+        { symbol: 'мк', name: 'микро (10⁻⁶)', factor: 1e-6 },
+        { symbol: 'н', name: 'нано (10⁻⁹)', factor: 1e-9 },
+        { symbol: 'п', name: 'пико (10⁻¹²)', factor: 1e-12 }
+    ];
+
+    const siFrom = document.getElementById('si-from');
+    const siTo = document.getElementById('si-to');
+    const siVal = document.getElementById('si-val');
+    const siUnit = document.getElementById('si-unit');
+    const siResult = document.getElementById('si-result');
+
+    function updateSiConverter() {
+        if (!siFrom || !siTo || !siVal || !siUnit || !siResult) return;
+        const val = parseFloat(siVal.value);
+        if (isNaN(val)) {
+            siResult.textContent = 'Введите числовое значение';
+            return;
+        }
+        const fromFactor = parseFloat(siFrom.value);
+        const toFactor = parseFloat(siTo.value);
+        const unit = siUnit.value;
+        const fromSym = siFrom.options[siFrom.selectedIndex]?.dataset.sym || '';
+        const toSym = siTo.options[siTo.selectedIndex]?.dataset.sym || '';
+
+        const converted = (val * fromFactor) / toFactor;
+        const formatted = Number.isFinite(converted)
+            ? (Math.abs(converted) >= 1e6 || (Math.abs(converted) > 0 && Math.abs(converted) < 1e-4)
+                ? converted.toExponential(4)
+                : Number(converted.toPrecision(7)).toString())
+            : 'Ошибка';
+
+        siResult.textContent = `${val} ${fromSym}${unit} = ${formatted} ${toSym}${unit}`;
+    }
+
+    if (siFrom && siTo) {
+        siPrefixes.forEach((p, idx) => {
+            const optFrom = document.createElement('option');
+            optFrom.value = p.factor;
+            optFrom.textContent = p.name;
+            optFrom.dataset.sym = p.symbol;
+            if (idx === 3) optFrom.selected = true;
+            siFrom.appendChild(optFrom);
+
+            const optTo = document.createElement('option');
+            optTo.value = p.factor;
+            optTo.textContent = p.name;
+            optTo.dataset.sym = p.symbol;
+            if (idx === 4) optTo.selected = true;
+            siTo.appendChild(optTo);
+        });
+
+        [siVal, siFrom, siTo, siUnit].forEach(el => {
+            el?.addEventListener('input', updateSiConverter);
+            el?.addEventListener('change', updateSiConverter);
+        });
+        updateSiConverter();
+    };
+    // ==========================================
+// ГЛАВНАЯ: КОНВЕРТЕР ПРИСТАВОК СИ И СТЕПЕНЕЙ 10
+// ==========================================
+const MAIN_PREFIX_LIST = [
+    { key: 'Т',  name: 'тера',  symbol: 'Т',  exp: 12,  factor: 1e12 },
+    { key: 'Г',  name: 'гига',  symbol: 'Г',  exp: 9,   factor: 1e9 },
+    { key: 'М',  name: 'мега',  symbol: 'М',  exp: 6,   factor: 1e6 },
+    { key: 'к',  name: 'кило',  symbol: 'к',  exp: 3,   factor: 1e3 },
+    { key: 'г',  name: 'гекто', symbol: 'г',  exp: 2,   factor: 1e2 },
+    { key: 'да', name: 'дека',  symbol: 'да', exp: 1,   factor: 1e1 },
+    { key: '',   name: 'баз.',  symbol: '',   exp: 0,   factor: 1 },
+    { key: 'д',  name: 'деци',  symbol: 'д',  exp: -1,  factor: 1e-1 },
+    { key: 'с',  name: 'санти', symbol: 'с',  exp: -2,  factor: 1e-2 },
+    { key: 'м',  name: 'милли', symbol: 'м',  exp: -3,  factor: 1e-3 },
+    { key: 'мк', name: 'микро', symbol: 'мк', exp: -6,  factor: 1e-6 },
+    { key: 'н',  name: 'нано',  symbol: 'н',  exp: -9,  factor: 1e-9 },
+    { key: 'п',  name: 'пико',  symbol: 'п',  exp: -12, factor: 1e-12 }
+];
+
+function formatMainExp10(exp) {
+    return `10<sup>${exp}</sup>`;
+}
+
+function formatMainNumber(val) {
+    if (!Number.isFinite(val)) return '—';
+    if (val === 0) return '0';
+    const abs = Math.abs(val);
+    if (abs >= 1e6 || abs < 1e-4) {
+        return val.toExponential(4).replace(/\.0+e/, 'e').replace(/(\.\d*?[1-9])0+e/, '$1e');
+    }
+    return Number(val.toPrecision(6)).toString();
+}
+
+function formatMainUnitLabel(prefixObj, baseUnit) {
+    const base = baseUnit === 'баз' ? '' : baseUnit;
+    if (!prefixObj.symbol) {
+        return base || 'ед.';
+    }
+    return `${prefixObj.symbol}${base}`;
+}
+
+function populateMainPrefixSelects() {
+    const baseSelect = document.getElementById('main-conv-base');
+    const fromSelect = document.getElementById('main-conv-from');
+    const toSelect = document.getElementById('main-conv-to');
+    if (!baseSelect || !fromSelect || !toSelect) return;
+
+    const baseUnit = baseSelect.value;
+    const prevFrom = fromSelect.value || 'к';
+    const prevTo = toSelect.value || 'М';
+
+    const optionsHtml = MAIN_PREFIX_LIST.map((p) => {
+        const unitStr = formatMainUnitLabel(p, baseUnit);
+        const expStr = p.exp >= 0 ? `10^${p.exp}` : `10^${p.exp}`;
+        return `<option value="${p.key}">${p.name} (${unitStr}) • ${expStr}</option>`;
+    }).join('');
+
+    fromSelect.innerHTML = optionsHtml;
+    toSelect.innerHTML = optionsHtml;
+
+    fromSelect.value = MAIN_PREFIX_LIST.some((p) => p.key === prevFrom) ? prevFrom : 'к';
+    toSelect.value = MAIN_PREFIX_LIST.some((p) => p.key === prevTo) ? prevTo : 'М';
+
+    updateMainPrefixConverter();
+}
+
+function swapMainPrefixUnits() {
+    const fromSelect = document.getElementById('main-conv-from');
+    const toSelect = document.getElementById('main-conv-to');
+    if (!fromSelect || !toSelect) return;
+    const tmp = fromSelect.value;
+    fromSelect.value = toSelect.value;
+    toSelect.value = tmp;
+    updateMainPrefixConverter();
+}
+
+function updateMainPrefixConverter() {
+    const valInput = document.getElementById('main-conv-val');
+    const baseSelect = document.getElementById('main-conv-base');
+    const fromSelect = document.getElementById('main-conv-from');
+    const toSelect = document.getElementById('main-conv-to');
+    const resEl = document.getElementById('main-conv-result');
+    const powEl = document.getElementById('main-conv-powers');
+    if (!valInput || !baseSelect || !fromSelect || !toSelect || !resEl || !powEl) return;
+
+    const val = parseFloat(String(valInput.value).replace(',', '.'));
+    const baseUnit = baseSelect.value;
+    const fromObj = MAIN_PREFIX_LIST.find((p) => p.key === fromSelect.value) || MAIN_PREFIX_LIST.find(p => p.key === 'к');
+    const toObj = MAIN_PREFIX_LIST.find((p) => p.key === toSelect.value) || MAIN_PREFIX_LIST.find(p => p.key === 'М');
+
+    if (Number.isNaN(val)) {
+        resEl.textContent = 'Введите числовое значение';
+        powEl.innerHTML = `Степени 10: из ${formatMainExp10(fromObj.exp)} в ${formatMainExp10(toObj.exp)}`;
+        return;
+    }
+
+    const baseVal = val * fromObj.factor;
+    const converted = baseVal / toObj.factor;
+    const relExp = fromObj.exp - toObj.exp;
+
+    const fromLabel = formatMainUnitLabel(fromObj, baseUnit);
+    const toLabel = formatMainUnitLabel(toObj, baseUnit);
+
+    resEl.textContent = `${formatMainNumber(val)} ${fromLabel} = ${formatMainNumber(converted)} ${toLabel}`;
+    powEl.innerHTML = `Степени 10: из ${formatMainExp10(fromObj.exp)} в ${formatMainExp10(toObj.exp)} (множитель: ${formatMainExp10(relExp)})`;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    populateMainPrefixSelects();
 });

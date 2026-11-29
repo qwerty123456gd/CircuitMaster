@@ -1,0 +1,750 @@
+ <!-- 6. РАСШИРЕННЫЙ КАЛЬКУЛЯТОР -->
+        <section id="screen-calculator" class="screen hidden space-y-6 w-full">
+            <div class="flex flex-wrap justify-between items-center gap-2 hidden md:flex">
+                <h2 class="text-2xl font-bold text-white">Инженерный калькулятор и электрические расчеты — v3</h2>
+                <span class="text-xs bg-indigo-500/20 text-indigo-300 px-3 py-1 rounded-full border border-indigo-500/30">Специализированные модули • Автоподбор пустых полей</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Левая колонка: Инженерный калькулятор -->
+                <div class="lg:col-span-5 bg-[#1a1e2c] border border-gray-800/80 p-5 rounded-3xl shadow-xl space-y-4">
+                    <div class="flex items-center justify-between text-xs text-gray-400 font-medium px-1">
+                        <span>Инженерный ввод</span>
+                        <span class="text-indigo-400 font-mono">DEG</span>
+                    </div>
+                    <div class="bg-[#121420] p-4 rounded-2xl border border-gray-800 text-right overflow-hidden">
+                        <span id="calc-display" class="text-3xl font-mono text-white tracking-wider block truncate">0</span>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcAppend('(')">(</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcAppend(')')">)</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcSquare()">x²</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcSqrt()">√</button>
+
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('sin')">sin</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('cos')">cos</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('tan')">tan</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcAppend('**')">xʸ</button>
+
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('exp')">eˣ</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('ln')">ln</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcAppend('Math.PI')">π</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-indigo-300 text-xs" onclick="calcFunction('abs')">|x|</button>
+
+                        <button type="button" class="btn-calc bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 font-semibold" onclick="calcClear()">C</button>
+                        <button type="button" class="btn-calc bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 font-semibold" onclick="calcBackspace()">⌫</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-gray-300" onclick="calcAppend('%')">%</button>
+                        <button type="button" class="btn-calc bg-indigo-600/30 text-indigo-300 hover:bg-indigo-600/40" onclick="calcAppend('/')">÷</button>
+
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('7')">7</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('8')">8</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('9')">9</button>
+                        <button type="button" class="btn-calc bg-indigo-600/30 text-indigo-300 hover:bg-indigo-600/40" onclick="calcAppend('*')">×</button>
+
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('4')">4</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('5')">5</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('6')">6</button>
+                        <button type="button" class="btn-calc bg-indigo-600/30 text-indigo-300 hover:bg-indigo-600/40" onclick="calcAppend('-')">-</button>
+
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('1')">1</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('2')">2</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('3')">3</button>
+                        <button type="button" class="btn-calc bg-indigo-600/30 text-indigo-300 hover:bg-indigo-600/40" onclick="calcAppend('+')">+</button>
+
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700 col-span-2" onclick="calcAppend('0')">0</button>
+                        <button type="button" class="btn-calc bg-[#202538] text-white hover:bg-gray-700" onclick="calcAppend('.')">.</button>
+                        <button type="button" class="btn-calc bg-indigo-600 text-white font-bold hover:bg-indigo-500 shadow-lg shadow-indigo-600/30" onclick="calcSolve()">=</button>
+                    </div>
+                </div>
+
+                <!-- Правая колонка: логически разделенные блоки калькуляторов -->
+                <div class="lg:col-span-7 space-y-6">
+
+                    <!-- БЛОК 1. Базовые цепи постоянного тока: закон Ома и резисторы -->
+                    <div class="space-y-4">
+                        <p class="text-xs text-gray-400 leading-relaxed px-1">
+                            <span class="text-indigo-300 font-semibold">Раздел 1 — Цепи постоянного тока (закон Ома и резисторы).</span>
+                            Заполни известные поля — калькулятор автоматически вычислит пустое окошко (в стиле закона Ома).
+                        </p>
+
+                        <!-- 1.1 Закон Ома (сохранен) -->
+                        <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-4">
+                            <div class="flex items-center justify-between border-b border-gray-800/80 pb-3">
+                                <h3 class="font-bold text-gray-100 flex items-center space-x-2">
+                                    <span class="text-indigo-400">⚡</span>
+                                    <span>Расчет по закону Ома</span>
+                                </h3>
+                                <span class="text-xs text-gray-400 font-mono">U = I·R</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Напряжение (U, В)</label>
+                                    <input type="number" step="any" id="ohm-u" placeholder="Ввод / Пусто" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Сопротивление (R, Ом)</label>
+                                    <input type="number" step="any" id="ohm-r" placeholder="Ввод / Пусто" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Сила тока (I, А)</label>
+                                    <input type="number" step="any" id="ohm-i" placeholder="Ввод / Пусто" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+                            <button type="button" onclick="calculateOhm()" class="w-full py-2.5 bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 font-medium rounded-xl text-sm transition-colors border border-indigo-500/30">
+                                Рассчитать
+                            </button>
+                            <p id="ohm-result" class="text-xs text-indigo-400 text-center font-mono min-h-[16px]"></p>
+                        </div>
+
+                        <!-- 1.2 Соединение двух резисторов (сохранен + автоподстановка пустого R1/R2 при заданном R_eq) -->
+                        <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-4">
+                            <div class="flex items-center justify-between border-b border-gray-800/80 pb-3">
+                                <h3 class="font-bold text-gray-100 flex items-center space-x-2">
+                                    <span class="text-amber-400">🔌</span>
+                                    <span>Соединение двух резисторов</span>
+                                </h3>
+                                <span class="text-xs text-gray-400 font-mono">R1, R2 ↔ R_экв</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Резистор R1 (Ом)</label>
+                                    <input type="number" step="any" id="res-r1" placeholder="например 100" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Резистор R2 (Ом)</label>
+                                    <input type="number" step="any" id="res-r2" placeholder="например 200" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Эквивалент R_экв (Ом)</label>
+                                    <input type="number" step="any" id="res-req-input" placeholder="Авто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-emerald-300 focus:outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 pt-1">
+                                <button type="button" onclick="calcResistors('series')" class="py-2.5 bg-[#202538] hover:bg-[#282f46] text-gray-200 font-medium rounded-xl text-xs transition-colors border border-gray-700/50">
+                                    Последовательно (R1 + R2)
+                                </button>
+                                <button type="button" onclick="calcResistors('parallel')" class="py-2.5 bg-[#202538] hover:bg-[#282f46] text-gray-200 font-medium rounded-xl text-xs transition-colors border border-gray-700/50">
+                                    Параллельно
+                                </button>
+                            </div>
+                            <div class="bg-[#121420] p-3 rounded-xl border border-gray-800 text-center">
+                                <span class="text-xs text-gray-400 block mb-1">Эквивалентное сопротивление R_eq:</span>
+                                <span id="res-result" class="text-lg font-bold font-mono text-emerald-400">0 Ом</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- БЛОК 2. Закон Джоуля — Ленца -->
+                    <div class="space-y-4 pt-2">
+                        <p class="text-xs text-gray-400 leading-relaxed px-1">
+                            <span class="text-amber-300 font-semibold">Раздел 2 — Закон Джоуля — Ленца (теплота и мощность).</span>
+                            Формулы <span class="font-mono text-gray-300">Q = P·t</span>, <span class="font-mono text-gray-300">P = U·I = I²·R = U²/R</span>. Оставь одно пустое поле (например Q, P, t, U, I или R) — оно заполнится автоматически.
+                        </p>
+
+                        <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-4">
+                            <div class="flex items-center justify-between border-b border-gray-800/80 pb-3">
+                                <h3 class="font-bold text-gray-100 flex items-center space-x-2">
+                                    <span class="text-orange-400">🔥</span>
+                                    <span>Закон Джоуля — Ленца</span>
+                                </h3>
+                                <span class="text-xs text-gray-400 font-mono">Q = P·t, P = U²/R = I²R</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Теплота Q (Дж)</label>
+                                    <input type="number" step="any" id="jl-q" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Мощность P (Вт)</label>
+                                    <input type="number" step="any" id="jl-p" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Время t (с)</label>
+                                    <input type="number" step="any" id="jl-t" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Напряжение U (В)</label>
+                                    <input type="number" step="any" id="jl-u" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Сила тока I (А)</label>
+                                    <input type="number" step="any" id="jl-i" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Сопротивление R (Ом)</label>
+                                    <input type="number" step="any" id="jl-r" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                                <button type="button" onclick="calculateJouleLenz()" class="sm:col-span-3 py-2.5 bg-orange-600/30 hover:bg-orange-600/50 text-orange-300 font-medium rounded-xl text-sm transition-colors border border-orange-500/30">
+                                    Рассчитать пустое поле
+                                </button>
+                                <button type="button" onclick="clearJouleLenz()" class="py-2.5 bg-[#202538] hover:bg-[#282f46] text-gray-300 font-medium rounded-xl text-xs transition-colors border border-gray-700/50">
+                                    Очистить
+                                </button>
+                            </div>
+                            <p id="jl-result" class="text-xs text-orange-300 text-center font-mono min-h-[16px]"></p>
+                        </div>
+                    </div>
+
+                    <!-- БЛОК 3. Тест из § 2.1: Синусоидальные токи и напряжения -->
+                    <div class="space-y-4 pt-2">
+                        <p class="text-xs text-gray-400 leading-relaxed px-1">
+                            <span class="text-fuchsia-300 font-semibold">Раздел 3 (тест из § 2.1) — Синусоидальные величины.</span>
+                            Пересчёт между амплитудным и действующим значением (<span class="font-mono text-gray-300">U_m = U·√2</span>, <span class="font-mono text-gray-300">I_m = I·√2</span>), фазовым сдвигом <span class="font-mono text-gray-300">φ = ψ_u − ψ_i</span> и мгновенным значением <span class="font-mono text-gray-300">u(t) = U_m·sin(ωt + ψ_u)</span>. Оставь пустым нужное поле.
+                        </p>
+
+                        <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-4">
+                            <div class="flex items-center justify-between border-b border-gray-800/80 pb-3">
+                                <h3 class="font-bold text-gray-100 flex items-center space-x-2">
+                                    <span class="text-fuchsia-400">〰️</span>
+                                    <span>Синусоидальные токи и напряжения (§ 2.1)</span>
+                                </h3>
+                                <span class="text-xs text-gray-400 font-mono">A_m = A·√2 • φ = ψ_u − ψ_i</span>
+                            </div>
+
+                            <!-- 4.1 Амплитуда и действующее значение -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Амплитуда U_m / I_m (В или А)</label>
+                                    <input type="number" step="any" id="sin-amp" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-fuchsia-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Действующее U / I (В или А)</label>
+                                    <input type="number" step="any" id="sin-rms" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-fuchsia-500">
+                                </div>
+                            </div>
+
+                            <!-- 4.2 Фазы и сдвиг фаз -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Нач. фаза ψ_u (град)</label>
+                                    <input type="number" step="any" id="sin-psiu" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-fuchsia-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Нач. фаза ψ_i (град)</label>
+                                    <input type="number" step="any" id="sin-psii" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-fuchsia-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Сдвиг фаз φ = ψ_u − ψ_i (град)</label>
+                                    <input type="number" step="any" id="sin-phi" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-fuchsia-500">
+                                </div>
+                            </div>
+
+                            <!-- 4.3 Мгновенное значение в момент t -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Частота f (Гц)</label>
+                                    <input type="number" step="any" id="sin-f" placeholder="например 50" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-fuchsia-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Время t (мс)</label>
+                                    <input type="number" step="any" id="sin-t-ms" placeholder="например 5" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-fuchsia-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Мгновенное u(t) (В)</label>
+                                    <input type="number" step="any" id="sin-inst" placeholder="Авто при расчёте" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-fuchsia-300 focus:outline-none focus:border-fuchsia-500">
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="calculateSinusoidal()" class="w-full py-2.5 bg-fuchsia-600/30 hover:bg-fuchsia-600/50 text-fuchsia-300 font-medium rounded-xl text-sm transition-colors border border-fuchsia-500/30">
+                                Рассчитать параметры синусоиды
+                            </button>
+                            <p id="sin-result" class="text-xs text-fuchsia-300 text-center font-mono min-h-[16px]"></p>
+                        </div>
+                    </div>
+
+                    <!-- БЛОК 4. Реактивные величины (X_L, B_L, X_C, B_C) -->
+                    <div class="space-y-4 pt-2">
+                        <p class="text-xs text-gray-400 leading-relaxed px-1">
+                            <span class="text-emerald-300 font-semibold">Раздел 4 — Реактивные величины (индуктивность и ёмкость).</span>
+                            Индуктивный блок: <span class="font-mono text-gray-300">X_L = ωL = 2πfL</span>, <span class="font-mono text-gray-300">B_L = 1/X_L</span>. Ёмкостный блок: <span class="font-mono text-gray-300">X_C = 1/(ωC) = 1/(2πfC)</span>, <span class="font-mono text-gray-300">B_C = 1/X_C</span>. Оставь одно пустое поле в нужном блоке.
+                        </p>
+
+                        <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-5">
+                            <div class="flex items-center justify-between border-b border-gray-800/80 pb-3">
+                                <h3 class="font-bold text-gray-100 flex items-center space-x-2">
+                                    <span class="text-emerald-400">🧲</span>
+                                    <span>Реактивные величины (X_L, B_L, X_C, B_C)</span>
+                                </h3>
+                                <span class="text-xs text-gray-400 font-mono">ω = 2πf • [Ом] и [См]</span>
+                            </div>
+
+                            <!-- 5.1 Индуктивный элемент -->
+                            <div class="space-y-2.5 bg-[#121420]/70 p-4 rounded-2xl border border-gray-800/80">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-semibold text-emerald-300">Индуктивный элемент (φ = +90° / +π/2)</span>
+                                    <span class="text-[11px] text-gray-400 font-mono">X_L = ωL • B_L = 1/X_L</span>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] text-gray-400 mb-1">Частота f (Гц)</label>
+                                        <input type="number" step="any" id="xl-f" placeholder="Пусто / Ввод" class="w-full bg-[#1a1e2c] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-gray-400 mb-1">Индуктивность L (мГн)</label>
+                                        <input type="number" step="any" id="xl-l-mh" placeholder="Пусто / Ввод" class="w-full bg-[#1a1e2c] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-gray-400 mb-1">Реакт. сопр. X_L (Ом)</label>
+                                        <input type="number" step="any" id="xl-val" placeholder="Пусто / Ввод" class="w-full bg-[#1a1e2c] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-gray-400 mb-1">Проводимость B_L (мСм)</label>
+                                        <input type="number" step="any" id="bl-val-ms" placeholder="Пусто / Ввод" class="w-full bg-[#1a1e2c] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                    </div>
+                                </div>
+                                <button type="button" onclick="calculateInductive()" class="w-full py-2 bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-300 font-medium rounded-xl text-xs transition-colors border border-emerald-500/30">
+                                    Рассчитать индуктивные величины
+                                </button>
+                                <p id="xl-result" class="text-xs text-emerald-300 text-center font-mono min-h-[16px]"></p>
+                            </div>
+
+                            <!-- 5.2 Ёмкостный элемент -->
+                            <div class="space-y-2.5 bg-[#121420]/70 p-4 rounded-2xl border border-gray-800/80">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-semibold text-teal-300">Ёмкостный элемент (φ = −90° / −π/2)</span>
+                                    <span class="text-[11px] text-gray-400 font-mono">X_C = 1/(ωC) • B_C = 1/X_C</span>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] text-gray-400 mb-1">Частота f (Гц)</label>
+                                        <input type="number" step="any" id="xc-f" placeholder="Пусто / Ввод" class="w-full bg-[#1a1e2c] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-gray-400 mb-1">Ёмкость C (мкФ)</label>
+                                        <input type="number" step="any" id="xc-c-uf" placeholder="Пусто / Ввод" class="w-full bg-[#1a1e2c] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-gray-400 mb-1">Реакт. сопр. X_C (Ом)</label>
+                                        <input type="number" step="any" id="xc-val" placeholder="Пусто / Ввод" class="w-full bg-[#1a1e2c] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-gray-400 mb-1">Проводимость B_C (мСм)</label>
+                                        <input type="number" step="any" id="bc-val-ms" placeholder="Пусто / Ввод" class="w-full bg-[#1a1e2c] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+                                    </div>
+                                </div>
+                                <button type="button" onclick="calculateCapacitive()" class="w-full py-2 bg-teal-600/25 hover:bg-teal-600/40 text-teal-300 font-medium rounded-xl text-xs transition-colors border border-teal-500/30">
+                                    Рассчитать ёмкостные величины
+                                </button>
+                                <p id="xc-result" class="text-xs text-teal-300 text-center font-mono min-h-[16px]"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- БЛОК 5. Пассивные элементы: комплексное сопротивление Z и комплексная проводимость Y -->
+                    <div class="space-y-4 pt-2">
+                        <p class="text-xs text-gray-400 leading-relaxed px-1">
+                            <span class="text-sky-300 font-semibold">Раздел 5 — Пассивные элементы (Z и Y).</span>
+                            Комплексное сопротивление <span class="font-mono text-gray-300">Z_comp = R + jX = Z·e^{jφ}</span> (где <span class="font-mono text-gray-300">X = X_L − X_C</span>) и комплексная проводимость <span class="font-mono text-gray-300">Y_comp = G − jB = 1/Z_comp</span> (<span class="font-mono text-gray-300">B = B_L − B_C</span>). Оставь пустыми нужные поля — калькулятор восстановит их.
+                        </p>
+
+                        <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-4">
+                            <div class="flex items-center justify-between border-b border-gray-800/80 pb-3">
+                                <h3 class="font-bold text-gray-100 flex items-center space-x-2">
+                                    <span class="text-sky-400">📐</span>
+                                    <span>Пассивные элементы: комплексное Z и Y</span>
+                                </h3>
+                                <span class="text-xs text-gray-400 font-mono">Z = R + jX • Y = G − jB</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Активное R (Ом)</label>
+                                    <input type="number" step="any" id="pe-r" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Реактивное X (Ом)</label>
+                                    <input type="number" step="any" id="pe-x" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Модуль |Z| (Ом)</label>
+                                    <input type="number" step="any" id="pe-z" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Активная пров. G (См)</label>
+                                    <input type="number" step="any" id="pe-g" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Реакт. пров. B (См)</label>
+                                    <input type="number" step="any" id="pe-b" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Угол φ (град)</label>
+                                    <input type="number" step="any" id="pe-phi" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="calculatePassiveElements()" class="w-full py-2.5 bg-sky-600/30 hover:bg-sky-600/50 text-sky-300 font-medium rounded-xl text-sm transition-colors border border-sky-500/30">
+                                Рассчитать параметры Z и Y
+                            </button>
+                            <div id="pe-result" class="bg-[#121420] p-3.5 rounded-xl border border-gray-800 text-xs text-sky-300 font-mono text-center space-y-1 min-h-[42px]">
+                                Введите R и X (или |Z| и φ, либо G и B)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- БЛОК 6. Полное сопротивление RLC-цепи и действующие величины -->
+                    <div class="space-y-4 pt-2">
+                        <p class="text-xs text-gray-400 leading-relaxed px-1">
+                            <span class="text-violet-300 font-semibold">Раздел 6 — Полное сопротивление последовательной RLC-цепи.</span>
+                            Формула <span class="font-mono text-gray-300">Z = √(R² + (X_L − X_C)²)</span>, действующие значения <span class="font-mono text-gray-300">U = U_m/√2</span>, <span class="font-mono text-gray-300">I = U/Z</span> и падения на элементах <span class="font-mono text-gray-300">U_R = I·R</span>, <span class="font-mono text-gray-300">U_L = I·X_L</span>, <span class="font-mono text-gray-300">U_C = I·X_C</span>. Оставь пустым нужное поле.
+                        </p>
+
+                        <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-4">
+                            <div class="flex items-center justify-between border-b border-gray-800/80 pb-3">
+                                <h3 class="font-bold text-gray-100 flex items-center space-x-2">
+                                    <span class="text-violet-400">📊</span>
+                                    <span>Полное сопротивление цепи (R, X_L, X_C → Z)</span>
+                                </h3>
+                                <span class="text-xs text-gray-400 font-mono">Z = √(R² + (X_L − X_C)²)</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Сопротивление R (Ом)</label>
+                                    <input type="number" step="any" id="imp-r" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Индуктивное X_L (Ом)</label>
+                                    <input type="number" step="any" id="imp-xl" placeholder="0 или Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Ёмкостное X_C (Ом)</label>
+                                    <input type="number" step="any" id="imp-xc" placeholder="0 или Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Полное сопр. Z (Ом)</label>
+                                    <input type="number" step="any" id="imp-z" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Напряжение U (В)</label>
+                                    <input type="number" step="any" id="imp-u" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Сила тока I (А)</label>
+                                    <input type="number" step="any" id="imp-i" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="calculateImpedance()" class="w-full py-2.5 bg-violet-600/30 hover:bg-violet-600/50 text-violet-300 font-medium rounded-xl text-sm transition-colors border border-violet-500/30">
+                                Рассчитать полное сопротивление и токи/напряжения
+                            </button>
+                            <div id="imp-result" class="bg-[#121420] p-3.5 rounded-xl border border-gray-800 text-xs text-violet-300 font-mono text-center space-y-1 min-h-[42px]">
+                                Оставьте пустым Z, I или U (либо R/X_L/X_C)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- БЛОК 7. КПД трансформатора -->
+                    <div class="space-y-4 pt-2">
+                        <p class="text-xs text-gray-400 leading-relaxed px-1">
+                            <span class="text-lime-300 font-semibold">Раздел 7 — КПД трансформатора.</span>
+                            Формула <span class="font-mono text-gray-300">η = P₂ / P₁ = (P₁ − ΔP) / P₁</span> (в долях и процентах). Оставь пустым нужное поле (P₂, P₁, ΔP или η в %) — калькулятор вычислит его автоматически.
+                        </p>
+
+                        <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-4">
+                            <div class="flex items-center justify-between border-b border-gray-800/80 pb-3">
+                                <h3 class="font-bold text-gray-100 flex items-center space-x-2">
+                                    <span class="text-lime-400">🔋</span>
+                                    <span>КПД трансформатора</span>
+                                </h3>
+                                <span class="text-xs text-gray-400 font-mono">η = P₂ / P₁ = (P₁ − ΔP) / P₁</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Мощность P₁ (Вт)</label>
+                                    <input type="number" step="any" id="tr-p1" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-lime-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Мощность P₂ (Вт)</label>
+                                    <input type="number" step="any" id="tr-p2" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-lime-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Потери ΔP (Вт)</label>
+                                    <input type="number" step="any" id="tr-dp" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-lime-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">КПД η (%)</label>
+                                    <input type="number" step="any" id="tr-eta" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-lime-500">
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="calculateTransformerEta()" class="w-full py-2.5 bg-lime-600/30 hover:bg-lime-600/50 text-lime-300 font-medium rounded-xl text-sm transition-colors border border-lime-500/30">
+                                Рассчитать КПД / пустое поле
+                            </button>
+                            <p id="tr-result" class="text-xs text-lime-300 text-center font-mono min-h-[16px]"></p>
+                        </div>
+
+            
+                    
+                    
+                    <!-- БЛОК 8. Раздел 8 — Полупроводниковые диоды (Слайд 1) -->
+                    <div class="space-y-4 pt-2">
+                        <p class="text-xs text-gray-400 leading-relaxed px-1">
+                            <span class="text-amber-300 font-semibold">Раздел 8 — Полупроводниковые диоды (статическое и дифференциальное сопротивление).</span>
+                            Статическое сопротивление <span class="font-mono text-gray-300">r_стат = U₀ / I₀</span> (прямое и обратное по постоянному току) и дифференциальное сопротивление <span class="font-mono text-gray-300">r_диф = ΔU / ΔI</span> (по приращениям / переменному току). Оставь пустым нужное поле.
+                        </p>
+
+                        <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800/80 pb-3">
+                                <h3 class="font-bold text-gray-100 flex items-center space-x-2">
+                                    <span class="text-amber-400">🔺</span>
+                                    <span>Статическое сопротивление диода</span>
+                                </h3>
+                                <span class="text-xs text-gray-400 font-mono">r_стат = U₀ / I₀</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Напряжение U₀ (В)</label>
+                                    <input type="number" step="any" id="diode-stat-u" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Ток I₀ (мА)</label>
+                                    <input type="number" step="any" id="diode-stat-i" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Сопротивление r_стат (Ом)</label>
+                                    <input type="number" step="any" id="diode-stat-r" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                                </div>
+                            </div>
+                            <button type="button" onclick="calculateDiodeStatic()" class="w-full py-2.5 bg-amber-600/30 hover:bg-amber-600/50 text-amber-300 font-medium rounded-xl text-sm transition-colors border border-amber-500/30">
+                                Рассчитать
+                            </button>
+                            <p id="diode-stat-result" class="text-xs text-amber-300 text-center font-mono min-h-[16px]"></p>
+                        </div>
+
+                        <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800/80 pb-3">
+                                <h3 class="font-bold text-gray-100 flex items-center space-x-2">
+                                    <span class="text-yellow-400">📉</span>
+                                    <span>Дифференциальное сопротивление диода</span>
+                                </h3>
+                                <span class="text-xs text-gray-400 font-mono">r_диф = ΔU / ΔI</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Приращение ΔU (В)</label>
+                                    <input type="number" step="any" id="diode-diff-du" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-yellow-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Приращение ΔI (мА)</label>
+                                    <input type="number" step="any" id="diode-diff-di" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-yellow-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Сопротивление r_диф (Ом)</label>
+                                    <input type="number" step="any" id="diode-diff-r" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-yellow-500">
+                                </div>
+                            </div>
+                            <button type="button" onclick="calculateDiodeDiff()" class="w-full py-2.5 bg-yellow-600/30 hover:bg-yellow-600/50 text-yellow-300 font-medium rounded-xl text-sm transition-colors border border-yellow-500/30">
+                                Рассчитать
+                            </button>
+                            <p id="diode-diff-result" class="text-xs text-yellow-300 text-center font-mono min-h-[16px]"></p>
+                        </div>
+                    </div>
+
+                    <!-- БЛОК 9. Раздел 9 — Напряжения и передача в каскаде усилителя с ОС (Слайд 2) -->
+                    <div class="space-y-4 pt-2">
+                        <p class="text-xs text-gray-400 leading-relaxed px-1">
+                            <span class="text-cyan-300 font-semibold">Раздел 9 — Каскад усилителя с обратной связью (слайд 2).</span>
+                            Формулы <span class="font-mono text-gray-300">U_вых = K·U_ус</span>, <span class="font-mono text-gray-300">U_ос = β·U_вых</span> и <span class="font-mono text-gray-300">U_ус = U_вх + U_ос</span>. Оставь пустым нужное поле.
+                        </p>
+
+                        <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800/80 pb-3">
+                                <h3 class="font-bold text-gray-100 flex items-center space-x-2">
+                                    <span class="text-cyan-400">📡</span>
+                                    <span>Каскад усилителя с ОС (слайд 2)</span>
+                                </h3>
+                                <span class="text-xs text-gray-400 font-mono">U_вых = K·U_ус • U_ос = β·U_вых • U_ус = U_вх + U_ос</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Входное U_вх (В)</label>
+                                    <input type="number" step="any" id="amp2-uvx" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Напряжение цепи ОС U_ос (В)</label>
+                                    <input type="number" step="any" id="amp2-uos" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Напряжение на входе U_ус (В)</label>
+                                    <input type="number" step="any" id="amp2-uus" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Выходное U_вых (В)</label>
+                                    <input type="number" step="any" id="amp2-uvyx" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Коэф. усиления K</label>
+                                    <input type="number" step="any" id="amp2-k" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Коэф. передачи ОС β</label>
+                                    <input type="number" step="any" id="amp2-beta" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                                </div>
+                            </div>
+                            <button type="button" onclick="calculateFeedbackStage()" class="w-full py-2.5 bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-300 font-medium rounded-xl text-sm transition-colors border border-cyan-500/30">
+                                Рассчитать
+                            </button>
+                            <p id="amp2-result" class="text-xs text-cyan-300 text-center font-mono min-h-[16px]"></p>
+                        </div>
+                    </div>
+
+                    <!-- БЛОК 10. Раздел 10 — Обратная связь с флажком ООС / ПОС -->
+                    <div class="space-y-4 pt-2">
+                        <p class="text-xs text-gray-400 leading-relaxed px-1">
+                            <span class="text-fuchsia-300 font-semibold">Раздел 10 — Обратная связь (ООС / ПОС).</span>
+                            Формулы <span class="font-mono text-gray-300">K_ос = K / (1 + β·K)</span> для отрицательной ОС и <span class="font-mono text-gray-300">K_ос = K / (1 − β·K)</span> для положительной ОС — переключатель меняет знак при расчёте. Оставь пустым нужное поле.
+                        </p>
+
+                        <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800/80 pb-3">
+                                <h3 class="font-bold text-gray-100 flex items-center space-x-2">
+                                    <span class="text-fuchsia-400">🔁</span>
+                                    <span>Обратная связь (ООС / ПОС)</span>
+                                </h3>
+                                <span id="fb-formula-badge" class="text-xs text-fuchsia-300 font-mono">K_ос = K / (1 + β·K)</span>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 bg-[#121420] px-4 py-2.5 rounded-xl border border-gray-800">
+                                <span class="text-xs text-gray-400">Знак обратной связи:</span>
+                                <div class="flex items-center gap-4">
+                                    <label class="inline-flex items-center space-x-2 cursor-pointer text-xs text-fuchsia-300">
+                                        <input type="radio" name="fb-sign-mode" id="fb-mode-neg" value="negative" checked onchange="onFeedbackModeChange()" class="accent-fuchsia-500 w-4 h-4">
+                                        <span>Отрицательная (1 + β·K)</span>
+                                    </label>
+                                    <label class="inline-flex items-center space-x-2 cursor-pointer text-xs text-rose-300">
+                                        <input type="radio" name="fb-sign-mode" id="fb-mode-pos" value="positive" onchange="onFeedbackModeChange()" class="accent-rose-500 w-4 h-4">
+                                        <span>Положительная (1 − β·K)</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Коэф. без ОС (K)</label>
+                                    <input type="number" step="any" id="fb-k" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-fuchsia-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Коэф. передачи ОС (β)</label>
+                                    <input type="number" step="any" id="fb-beta" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-fuchsia-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Коэф. с ОС (K_ос)</label>
+                                    <input type="number" step="any" id="fb-koc" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-fuchsia-500">
+                                </div>
+                            </div>
+                            <button type="button" onclick="calculateFeedbackLoop()" class="w-full py-2.5 bg-fuchsia-600/30 hover:bg-fuchsia-600/50 text-fuchsia-300 font-medium rounded-xl text-sm transition-colors border border-fuchsia-500/30">
+                                Рассчитать
+                            </button>
+                            <p id="fb-result" class="text-xs text-fuchsia-300 text-center font-mono min-h-[16px]"></p>
+                        </div>
+                    </div>
+
+                    <!-- БЛОК 11. Раздел 11 — Коэффициенты усиления (мощность, напряжение, ток в разах и дБ) -->
+                    <div class="space-y-4 pt-2">
+                        <p class="text-xs text-gray-400 leading-relaxed px-1">
+                            <span class="text-emerald-300 font-semibold">Раздел 11 — Коэффициенты усиления (в разах и дБ).</span>
+                            По мощности <span class="font-mono text-gray-300">K_P = P_вых / P_вх</span>, <span class="font-mono text-gray-300">K_P(дБ) = 10·lg(K_P)</span>; по напряжению <span class="font-mono text-gray-300">K_U = U_вых / U_вх</span>, <span class="font-mono text-gray-300">K_U(дБ) = 20·lg(K_U)</span>; по току <span class="font-mono text-gray-300">K_I = I_вых / I_вх</span>, <span class="font-mono text-gray-300">K_I(дБ) = 20·lg(K_I)</span>. Оставь пустым нужное поле.
+                        </p>
+
+                        <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800/80 pb-3">
+                                <h3 class="font-bold text-gray-100 flex items-center space-x-2">
+                                    <span class="text-emerald-400">📈</span>
+                                    <span>Усиление по мощности</span>
+                                </h3>
+                                <span class="text-xs text-gray-400 font-mono">K_P = P_вых / P_вх • K_P(дБ) = 10·lg(K_P)</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Входная P_вх (Вт)</label>
+                                    <input type="number" step="any" id="gain-p-in" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Выходная P_вых (Вт)</label>
+                                    <input type="number" step="any" id="gain-p-out" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Коэф. K_P (раз)</label>
+                                    <input type="number" step="any" id="gain-p-k" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Усиление K_P (дБ)</label>
+                                    <input type="number" step="any" id="gain-p-db" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+                            <button type="button" onclick="calculatePowerGain()" class="w-full py-2.5 bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 font-medium rounded-xl text-sm transition-colors border border-emerald-500/30">
+                                Рассчитать
+                            </button>
+                            <p id="gain-p-result" class="text-xs text-emerald-300 text-center font-mono min-h-[16px]"></p>
+                        </div>
+
+                        <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800/80 pb-3">
+                                <h3 class="font-bold text-gray-100 flex items-center space-x-2">
+                                    <span class="text-teal-400">📊</span>
+                                    <span>Усиление по напряжению</span>
+                                </h3>
+                                <span class="text-xs text-gray-400 font-mono">K_U = U_вых / U_вх • K_U(дБ) = 20·lg(K_U)</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Входное U_вх (В)</label>
+                                    <input type="number" step="any" id="gain-u-in" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Выходное U_вых (В)</label>
+                                    <input type="number" step="any" id="gain-u-out" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Коэф. K_U (раз)</label>
+                                    <input type="number" step="any" id="gain-u-k" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Усиление K_U (дБ)</label>
+                                    <input type="number" step="any" id="gain-u-db" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+                                </div>
+                            </div>
+                            <button type="button" onclick="calculateVoltageGain()" class="w-full py-2.5 bg-teal-600/30 hover:bg-teal-600/50 text-teal-300 font-medium rounded-xl text-sm transition-colors border border-teal-500/30">
+                                Рассчитать
+                            </button>
+                            <p id="gain-u-result" class="text-xs text-teal-300 text-center font-mono min-h-[16px]"></p>
+                        </div>
+
+                        <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-3xl shadow-xl space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800/80 pb-3">
+                                <h3 class="font-bold text-gray-100 flex items-center space-x-2">
+                                    <span class="text-sky-400">⚡</span>
+                                    <span>Усиление по току</span>
+                                </h3>
+                                <span class="text-xs text-gray-400 font-mono">K_I = I_вых / I_вх • K_I(дБ) = 20·lg(K_I)</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Входной I_вх (А)</label>
+                                    <input type="number" step="any" id="gain-i-in" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Выходной I_вых (А)</label>
+                                    <input type="number" step="any" id="gain-i-out" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Коэф. K_I (раз)</label>
+                                    <input type="number" step="any" id="gain-i-k" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Усиление K_I (дБ)</label>
+                                    <input type="number" step="any" id="gain-i-db" placeholder="Пусто / Ввод" class="w-full bg-[#121420] border border-gray-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+                                </div>
+                            </div>
+                            <button type="button" onclick="calculateCurrentGain()" class="w-full py-2.5 bg-sky-600/30 hover:bg-sky-600/50 text-sky-300 font-medium rounded-xl text-sm transition-colors border border-sky-500/30">
+                                Рассчитать
+                            </button>
+                            <p id="gain-i-result" class="text-xs text-sky-300 text-center font-mono min-h-[16px]"></p>
+                        </div>
+                    </div>
+
+</div>
+        </section>
