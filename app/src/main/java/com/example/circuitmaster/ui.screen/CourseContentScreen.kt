@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -25,6 +26,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -52,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.example.circuitmaster.data.model.Subchapter
 import com.example.circuitmaster.data.model.TextbookPart
 import com.example.circuitmaster.data.repository.CircuitMasterRepository
+import com.example.circuitmaster.data.repository.CourseProgressController
 
 @Composable
 fun CourseContentScreen(
@@ -67,7 +70,7 @@ fun CourseContentScreen(
         }
     }
 
-    var selectedSubchapterId by remember(parts, initialSubchapterId) {
+    var selectedSubchapterId by remember(initialSubchapterId) {
         mutableStateOf(
             initialSubchapterId?.let { id ->
                 CircuitMasterRepository.findSubchapterById(id, parts)?.id
@@ -91,6 +94,7 @@ fun CourseContentScreen(
 
     val expandedPartIds = remember { mutableStateSetOf<String>() }
     val expandedChapterIds = remember { mutableStateSetOf<String>() }
+    val readSubchapterIds = CourseProgressController.readSubchapterIds
 
     if (selectedSubchapter != null) {
         SubchapterDetailView(
@@ -226,6 +230,7 @@ fun CourseContentScreen(
                                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                                 ) {
                                                     chapter.subchapters.forEach { sub ->
+                                                        val isRead = sub.id in readSubchapterIds
                                                         Card(
                                                             modifier = Modifier
                                                                 .fillMaxWidth()
@@ -235,11 +240,27 @@ fun CourseContentScreen(
                                                             )
                                                         ) {
                                                             Column(modifier = Modifier.padding(12.dp)) {
-                                                                Text(
-                                                                    text = sub.title,
-                                                                    style = MaterialTheme.typography.bodyMedium,
-                                                                    fontWeight = FontWeight.Medium
-                                                                )
+                                                                Row(
+                                                                    modifier = Modifier.fillMaxWidth(),
+                                                                    verticalAlignment = Alignment.CenterVertically,
+                                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                                ) {
+                                                                    Text(
+                                                                        text = sub.title,
+                                                                        style = MaterialTheme.typography.bodyMedium,
+                                                                        fontWeight = FontWeight.Medium,
+                                                                        modifier = Modifier.weight(1f)
+                                                                    )
+                                                                    if (isRead) {
+                                                                        Spacer(modifier = Modifier.width(8.dp))
+                                                                        Icon(
+                                                                            imageVector = Icons.Rounded.CheckCircle,
+                                                                            contentDescription = "Прочитано",
+                                                                            tint = MaterialTheme.colorScheme.primary,
+                                                                            modifier = Modifier.size(18.dp)
+                                                                        )
+                                                                    }
+                                                                }
                                                                 if (sub.terms.isNotEmpty()) {
                                                                     Spacer(modifier = Modifier.height(4.dp))
                                                                     Text(
@@ -319,6 +340,7 @@ private fun SubchapterDetailView(
 
     LaunchedEffect(subchapter.id) {
         listState.scrollToItem(0)
+        CourseProgressController.markSubchapterRead(subchapter.id)
     }
 
     val paragraphs = remember(subchapter.content) {
