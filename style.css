@@ -1,9 +1,21 @@
+
 .sidebar {
-  height: 100vh;
-  max-height: 100vh;
   overflow-y: auto;
   flex-shrink: 0;
 }
+
+/* На десктопах: меню жёстко закреплено слева */
+@media (min-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+}
+
 :root {
   color-scheme: dark;
 }
