@@ -14,7 +14,7 @@
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     </script>
 </head>
-<body class="bg-[#0f111a] text-gray-200 min-h-screen flex flex-col md:flex-row font-sans antialiased overflow-x-hidden">
+<body class="bg-[#0f111a] text-gray-200 h-screen flex flex-col md:flex-row font-sans antialiased overflow-hidden">
 
     <!-- МОБИЛЬНЫЙ ХЕДЕР -->
     <header class="md:hidden flex items-center justify-between px-4 py-3 bg-[#161926] border-b border-gray-800/80 sticky top-0 z-30">
@@ -29,7 +29,7 @@
 
     <!-- САЙДБАР -->
     <div id="drawer-overlay" class="fixed inset-0 bg-black/60 hidden z-40 md:hidden"></div>
-    <aside id="sidebar" class="fixed md:static top-0 left-0 h-full w-64 bg-[#161926] border-r border-gray-800/80 z-50 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col justify-between p-4 flex-shrink-0">
+    <aside id="sidebar" class="sidebar fixed md:relative top-0 left-0 h-screen md:h-full w-64 bg-[#161926] border-r border-gray-800/80 z-50 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col justify-between p-4 flex-shrink-0 overflow-y-auto">
         <div class="space-y-6">
             <div class="flex items-center space-x-3 px-2 py-1">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-400 flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/20 text-xl">
@@ -65,7 +65,7 @@
     </aside>
 
     <!-- ОСНОВНОЙ КОНТЕНТ -->
-    <main class="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 max-w-7xl mx-auto w-full">
+    <main class="flex-1 h-full overflow-y-auto">
 
         <!-- 2. ГЛАВНАЯ -->
         <section id="screen-main" class="screen space-y-6">
@@ -1087,11 +1087,57 @@
 </section>
 
         <!-- 5. ТЕСТЫ -->
-        <section id="screen-tests" class="screen hidden min-h-[50vh] flex flex-col items-center justify-center text-center p-6">
-            <div class="p-8 bg-[#1a1e2c] border border-gray-800/80 rounded-2xl max-w-md w-full shadow-lg">
-                <p class="text-gray-300 font-medium">Раздел тестов и проверки знаний находится в разработке</p>
+        <section id="screen-tests" class="screen hidden space-y-6 max-w-4xl mx-auto">
+            <!-- Экран 1: Выбор главы -->
+            <div id="tests-chapters-view" class="space-y-6">
+                <div class="bg-[#1a1e2c] border border-gray-800/80 p-6 rounded-2xl shadow-lg space-y-2">
+                    <div class="inline-flex items-center space-x-2 text-xs font-semibold text-indigo-300 bg-indigo-500/15 px-3 py-1 rounded-full border border-indigo-500/25">
+                        <span>📋</span>
+                        <span>Контроль знаний и практика</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white pt-1">Задачки и тесты</h2>
+                    <p class="text-sm text-gray-400">
+                        Выберите главу курса. При каждом открытии теста для каждого из 12 заданий случайным образом выбирается 1 из 3 вариантов формулировки, а вопросы и варианты ответа перемешиваются.
+                    </p>
+                </div>
+
+                <div id="tests-chapters-list" class="grid grid-cols-1 gap-4"></div>
             </div>
+
+            <!-- Экран 2: Прохождение теста -->
+            <div id="tests-quiz-view" class="hidden space-y-5">
+                <div class="bg-[#1a1e2c] border border-gray-800/80 p-4 sm:p-5 rounded-2xl shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <button type="button" onclick="closeTestQuiz()" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium mb-1 inline-flex items-center space-x-1">
+                            <span>← Вернуться к выбору глав</span>
+                        </button>
+                        <h3 id="quiz-chapter-title" class="text-lg font-bold text-white">Тест по главе</h3>
+                        <p id="quiz-chapter-subtitle" class="text-xs text-gray-400"></p>
+                    </div>
+                    <button type="button" onclick="restartCurrentTest()" class="px-4 py-2 bg-[#202538] hover:bg-[#282f46] text-indigo-300 rounded-xl text-xs font-medium border border-indigo-500/30 transition-colors self-start sm:self-center">
+                        🔄 Перемешать и начать заново
+                    </button>
+                </div>
+
+                <!-- Блок итогов (появляется после проверки) -->
+                <div id="quiz-result-banner" class="hidden bg-gradient-to-r from-indigo-600/20 via-[#1a1e2c] to-emerald-600/15 border border-indigo-500/30 p-5 rounded-2xl shadow-lg space-y-2"></div>
+
+                <!-- Список вопросов -->
+                <div id="quiz-questions-container" class="space-y-4"></div>
+
+                <!-- Кнопка завершения -->
+                <div id="quiz-actions-bar" class="bg-[#1a1e2c] border border-gray-800/80 p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <span id="quiz-answered-counter" class="text-xs text-gray-400 font-mono">Отвечено: 0 из 12</span>
+                    <button type="button" id="btn-submit-quiz" onclick="submitCurrentTest()" class="w-full sm:w-auto px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-sm transition-colors shadow-lg shadow-indigo-600/20">
+                        Завершить и проверить ответы
+                    </button>
+                </div>
+            </div>
+            <!-- § 2 (материалы 2_1–2_6): Синусоидальные и несинусоидальные токи, резонансы, трансформаторы и фильтры -->
         </section>
+
+
+            <!-- 6. КАЛЬКУЛЯТОР -->
 <section id="screen-calculator" class="screen hidden space-y-8">
       <!-- Сверху: прямоугольный инженерный калькулятор на всю ширину разделов (max-w-5xl) -->
 <div class="w-full max-w-5xl mx-auto bg-[#1a1e2c] border border-gray-800/80 p-5 sm:p-6 rounded-3xl shadow-xl space-y-4">

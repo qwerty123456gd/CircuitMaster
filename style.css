@@ -1,3 +1,19 @@
+.sidebar {
+  height: 100vh;
+  max-height: 100vh;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+:root {
+  color-scheme: dark;
+}
+
+/* Стандартный CSS для Firefox и свежих версий Chromium */
+* {
+  scrollbar-width: thin; /* auto | thin | none */
+  scrollbar-color: #2d3348 #0b0d14; /* ползунок / дорожка */
+}
+
 .btn-calc {
     height: 3rem;
     border-radius: 1rem;
