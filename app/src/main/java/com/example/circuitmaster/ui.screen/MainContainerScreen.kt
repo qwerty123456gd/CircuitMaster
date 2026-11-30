@@ -170,14 +170,27 @@ fun MainContainerScreen() {
                         Text(
                             text = "CircuitMaster",
                             style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF2B5B84),
                             modifier = Modifier.padding(16.dp)
                         )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                        HorizontalDivider(
+                            color = Color(0xFFCBD5E1),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        )
                         DrawerScreen.entries.forEach { screen ->
                             NavigationDrawerItem(
                                 icon = { Icon(screen.icon, contentDescription = screen.title) },
-                                label = { Text(screen.title) },
+                                label = {
+                                    Text(
+                                        text = screen.title,
+                                        fontWeight = if (selectedScreen == screen) {
+                                            FontWeight.SemiBold
+                                        } else {
+                                            FontWeight.Medium
+                                        }
+                                    )
+                                },
                                 selected = selectedScreen == screen,
                                 onClick = {
                                     if (screen != DrawerScreen.COURSE) {
@@ -186,6 +199,14 @@ fun MainContainerScreen() {
                                     selectedScreen = screen
                                     scope.launch { drawerState.close() }
                                 },
+                                colors = NavigationDrawerItemDefaults.colors(
+                                    selectedContainerColor = Color(0xFF135D4E),
+                                    selectedIconColor = Color.White,
+                                    selectedTextColor = Color.White,
+                                    unselectedContainerColor = Color.Transparent,
+                                    unselectedIconColor = Color(0xFF2B3A4A),
+                                    unselectedTextColor = Color(0xFF1E293B)
+                                ),
                                 modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                             )
                         }
