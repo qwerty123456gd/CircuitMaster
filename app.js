@@ -11229,7 +11229,342 @@ const TEST_CHAPTERS = [
 }
 
 ];
+// --- СОСТОЯНИЕ И ЛОГИКА ТЕСТОВ ---
+let testState = {
+    chapterId: null,
+    variantByQuestionId: {}, // { [qId]: variantIndex }
+    selectedAnswers: {},     // { [qId]: optionIndex }
+    submitted: false
+};
 
+function getTestChapterById(chapterId) {
+    return TEST_CHAPTERS.find(ch => ch.id === chapterId) || null;
+}
+
+function findFirstExistingEl(ids) {
+    for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el) return el;
+    }
+    return null;
+}
+
+function ensureTestsWorkspace() {
+    const screen = document.getElementById('screen-tests');
+    if (!screen) return null;
+
+    let chaptersEl = findFirstExistingEl([
+        'tests-chapters-list',
+        'test-chapters-container',
+        'chapters-list'
+    ]);
+    let runnerEl = findFirstExistingEl([
+        'tests-runner-container',
+        'test-runner',
+        'tests-active-area'
+    ]);
+    let questionsEl = findFirstExistingEl([
+        'tests-questions-container',
+        'test-questions-list',
+        'questions-container'
+    ]);
+    let submitBtn = findFirstExistingEl([
+        'btn-submit-test',
+        'submit-test-btn',
+        'btn-check-test'
+    ]);
+    let resultEl = findFirstExistingEl([
+        'tests-result-box',
+        'test-result',
+        'tests-result'
+    ]);
+
+    if (!chaptersEl) {
+        chaptersEl = document.createElement('div');
+        chaptersEl.id = 'tests-chapters-list';
+        chaptersEl.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+        screen.appendChild(chaptersEl);
+    }
+
+    if (!runnerEl) {
+        runnerEl = document.createElement('div');
+        runnerEl.id = 'tests-runner-container';
+        runnerEl.className = 'hidden space-y-5 mt-4';
+        screen.appendChild(runnerEl);
+    }
+
+    if (!questionsEl) {
+        questionsEl = document.createElement('div');
+        questionsEl.id = 'tests-questions-container';
+        questionsEl.className = 'space-y-4';
+        runnerEl.appendChild(questionsEl);
+    }
+
+    let actionsBar = runnerEl.querySelector('[data-tests-actions-bar]');
+    if (!actionsBar) {
+        actionsBar = document.createElement('div');
+        actionsBar.setAttribute('data-tests-actions-bar', '1');
+        actionsBar.className = 'flex flex-wrap items-center justify-between gap-3 pt-2';
+
+        const backBtn = document.createElement('button');
+        backBtn.type = 'button';
+        backBtn.id = 'btn-back-to-chapters';
+        backBtn.textContent = '← К списку разделов';
+        backBtn.className = 'px-4 py-2.5 bg-[#1a1e2c] hover:bg-[#23283b] text-gray-200 rounded-xl text-xs font-semibold border border-gray-800 transition-colors';
+        backBtn.addEventListener('click', backToTestChapters);
+        actionsBar.appendChild(backBtn);
+
+        if (!submitBtn) {
+            submitBtn = document.createElement('button');
+            submitBtn.type = 'button';
+            submitBtn.id = 'btn-submit-test';
+            submitBtn.textContent = 'Проверить тест';
+            submitBtn.className = 'px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/20 transition-colors';
+        }
+        actionsBar.appendChild(submitBtn);
+        runnerEl.appendChild(actionsBar);
+    }
+
+    if (submitBtn && !submitBtn.dataset.boundSubmitTest) {
+        submitBtn.dataset.boundSubmitTest = '1';
+        submitBtn.addEventListener('click', submitCurrentTest);
+    }
+
+    if (!resultEl) {
+        resultEl = document.createElement('div');
+        resultEl.id = 'tests-result-box';
+        resultEl.className = 'hidden bg-[#1a1e2c] border border-gray-800 rounded-2xl p-5 space-y-3';
+        runnerEl.appendChild(resultEl);
+    }
+
+    return { screen, chaptersEl, runnerEl, questionsEl, submitBtn, resultEl };
+}
+
+function renderTestChapters() {
+    const ui = ensureTestsWorkspace();
+    if (!ui) return;
+
+    ui.chaptersEl.classList.remove('hidden');
+    ui.runnerEl.classList.add('hidden');
+    ui.chaptersEl.innerHTML = '';
+
+    TEST_CHAPTERS.forEach(chapter => {
+        const qCount = Array.isArray(chapter.questions) ? chapter.questions.length : 0;
+        const card = document.createElement('div');
+        card.className = 'bg-[#1a1e2c] border border-gray-800/80 hover:border-indigo-500/50 p-5 rounded-2xl shadow-lg flex flex-col justify-between gap-4 transition-all';
+
+        card.innerHTML = `
+            <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-mono text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-lg border border-indigo-500/20">${chapter.badge || 'Тест'}</span>
+                    <span class="text-xs text-gray-400 font-mono">${qCount} вопр.</span>
+                </div>
+                <h3 class="font-bold text-gray-100 text-base leading-snug">${chapter.title}</h3>
+                <p class="text-xs text-gray-400 leading-relaxed">${chapter.description || ''}</p>
+            </div>
+            <button type="button" data-start-chapter="${chapter.id}" ${chapter.available === false ? 'disabled' : ''}
+                class="w-full py-2.5 px-4 ${chapter.available === false ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : 'bg-indigo-600/25 hover:bg-indigo-600 text-indigo-200 hover:text-white border border-indigo-500/30'} rounded-xl text-xs font-semibold transition-colors">
+                ${chapter.available === false ? 'Скоро появится' : 'Начать тест →'}
+            </button>
+        `;
+
+        const startBtn = card.querySelector('[data-start-chapter]');
+        if (startBtn && chapter.available !== false) {
+            startBtn.addEventListener('click', () => startTestChapter(chapter.id));
+        }
+
+        ui.chaptersEl.appendChild(card);
+    });
+}
+
+function startTestChapter(chapterId, keepVariants = false) {
+    const chapter = getTestChapterById(chapterId);
+    if (!chapter || !Array.isArray(chapter.questions)) return;
+
+    const nextVariants = {};
+    chapter.questions.forEach(q => {
+        const vLen = Array.isArray(q.variants) ? q.variants.length : 0;
+        if (vLen === 0) return;
+        if (keepVariants && Number.isInteger(testState.variantByQuestionId[q.id]) && testState.variantByQuestionId[q.id] < vLen) {
+            nextVariants[q.id] = testState.variantByQuestionId[q.id];
+        } else {
+            nextVariants[q.id] = Math.floor(Math.random() * vLen);
+        }
+    });
+
+    testState = {
+        chapterId: chapter.id,
+        variantByQuestionId: nextVariants,
+        selectedAnswers: {},
+        submitted: false
+    };
+
+    const ui = ensureTestsWorkspace();
+    if (!ui) return;
+
+    ui.chaptersEl.classList.add('hidden');
+    ui.runnerEl.classList.remove('hidden');
+    ui.resultEl.classList.add('hidden');
+    ui.resultEl.innerHTML = '';
+    if (ui.submitBtn) {
+        ui.submitBtn.disabled = false;
+        ui.submitBtn.classList.remove('hidden');
+    }
+
+    renderTestQuestions();
+}
+
+function backToTestChapters() {
+    testState.chapterId = null;
+    testState.selectedAnswers = {};
+    testState.submitted = false;
+    renderTestChapters();
+}
+
+function selectTestAnswer(questionId, optionIndex) {
+    if (testState.submitted) return;
+    testState.selectedAnswers[questionId] = optionIndex;
+    renderTestQuestions();
+}
+
+function renderTestQuestions() {
+    const ui = ensureTestsWorkspace();
+    const chapter = getTestChapterById(testState.chapterId);
+    if (!ui || !chapter) return;
+
+    ui.questionsEl.innerHTML = '';
+
+    const headerCard = document.createElement('div');
+    headerCard.className = 'bg-[#121420] border border-gray-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2';
+    headerCard.innerHTML = `
+        <div>
+            <div class="text-xs font-mono text-indigo-400">${chapter.badge || ''}</div>
+            <h3 class="text-base font-bold text-white">${chapter.title}</h3>
+        </div>
+        <div class="text-xs font-mono text-gray-400">
+            Отвечено: ${Object.keys(testState.selectedAnswers).length} / ${chapter.questions.length}
+        </div>
+    `;
+    ui.questionsEl.appendChild(headerCard);
+
+    chapter.questions.forEach((q, qIdx) => {
+        const variants = Array.isArray(q.variants) ? q.variants : [];
+        const vIdx = testState.variantByQuestionId[q.id] ?? 0;
+        const variant = variants[vIdx] || variants[0];
+        if (!variant) return;
+
+        const chosenOptIdx = testState.selectedAnswers[q.id];
+
+        const qCard = document.createElement('div');
+        qCard.className = 'bg-[#1a1e2c] border border-gray-800/90 rounded-2xl p-5 space-y-3';
+
+        const metaHtml = `
+            <div class="flex items-center justify-between gap-2 text-xs text-gray-400">
+                <span class="font-mono text-indigo-300">Вопрос ${qIdx + 1} из ${chapter.questions.length}</span>
+                <span>${q.topic || ''}</span>
+            </div>
+            <div class="text-sm font-semibold text-gray-100 leading-relaxed">${variant.q}</div>
+        `;
+
+        const optionsWrap = document.createElement('div');
+        optionsWrap.className = 'space-y-2 pt-1';
+
+        (variant.options || []).forEach((opt, optIdx) => {
+            const isSelected = chosenOptIdx === optIdx;
+            let btnClass = 'bg-[#121420] border-gray-800 text-gray-200 hover:border-indigo-500/50';
+
+            if (testState.submitted) {
+                if (opt.correct) {
+                    btnClass = 'bg-emerald-500/15 border-emerald-500 text-emerald-200';
+                } else if (isSelected && !opt.correct) {
+                    btnClass = 'bg-rose-500/15 border-rose-500 text-rose-200';
+                } else {
+                    btnClass = 'bg-[#121420]/70 border-gray-800/70 text-gray-400';
+                }
+            } else if (isSelected) {
+                btnClass = 'bg-indigo-600/25 border-indigo-500 text-white';
+            }
+
+            const optBtn = document.createElement('button');
+            optBtn.type = 'button';
+            optBtn.disabled = testState.submitted;
+            optBtn.className = `w-full text-left px-3.5 py-2.5 rounded-xl border text-xs leading-relaxed transition-colors ${btnClass}`;
+            optBtn.innerHTML = opt.text;
+
+            optBtn.addEventListener('click', () => selectTestAnswer(q.id, optIdx));
+            optionsWrap.appendChild(optBtn);
+        });
+
+        qCard.innerHTML = metaHtml;
+        qCard.appendChild(optionsWrap);
+        ui.questionsEl.appendChild(qCard);
+    });
+}
+
+function submitCurrentTest() {
+    const ui = ensureTestsWorkspace();
+    const chapter = getTestChapterById(testState.chapterId);
+    if (!ui || !chapter) return;
+
+    const total = chapter.questions.length;
+    let correctCount = 0;
+    let answeredCount = 0;
+
+    chapter.questions.forEach(q => {
+        const variants = Array.isArray(q.variants) ? q.variants : [];
+        const vIdx = testState.variantByQuestionId[q.id] ?? 0;
+        const variant = variants[vIdx] || variants[0];
+        if (!variant || !Array.isArray(variant.options)) return;
+
+        const chosenIdx = testState.selectedAnswers[q.id];
+        if (chosenIdx !== undefined) {
+            answeredCount++;
+            if (variant.options[chosenIdx] && variant.options[chosenIdx].correct) {
+                correctCount++;
+            }
+        }
+    });
+
+    testState.submitted = true;
+    renderTestQuestions();
+
+    const percent = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+    ui.resultEl.classList.remove('hidden');
+    ui.resultEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <div class="text-xs font-mono text-emerald-400">Результат проверки</div>
+                <div class="text-lg font-bold text-white">Верно: ${correctCount} из ${total} (${percent}%)</div>
+                <div class="text-xs text-gray-400">Отвечено на вопросов: ${answeredCount} из ${total}</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-retry-same-test" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition-colors">
+                    Пройти заново
+                </button>
+                <button type="button" id="btn-result-chapters" class="px-4 py-2 bg-[#121420] hover:bg-[#1e2235] text-gray-200 border border-gray-700 rounded-xl text-xs font-semibold transition-colors">
+                    Другой раздел
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.getElementById('btn-retry-same-test')?.addEventListener('click', () => {
+        startTestChapter(chapter.id, false);
+    });
+    document.getElementById('btn-result-chapters')?.addEventListener('click', backToTestChapters);
+    ui.resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    renderTestChapters();
+    document.querySelectorAll('.nav-item[data-screen="tests"]').forEach(navEl => {
+        navEl.addEventListener('click', () => {
+            if (!testState.chapterId) {
+                renderTestChapters();
+            }
+        });
+    });
+});
 let activeTestChapter = null;
 let activeQuizItems = [];
 let activeQuizSubmitted = false;
