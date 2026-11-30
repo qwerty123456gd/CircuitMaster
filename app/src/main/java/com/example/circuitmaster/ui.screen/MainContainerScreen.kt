@@ -3,11 +3,26 @@ package com.example.circuitmaster.ui.screen
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -24,11 +39,42 @@ import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -61,46 +107,110 @@ enum class DrawerScreen(val title: String, val icon: ImageVector) {
     WEEKLY_LOGIN("Неделя", Icons.Default.DateRange)
 }
 
+@Composable
+private fun PastelDrawerGradientBox(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val transition = rememberInfiniteTransition(label = "drawerPastelGradient")
+    val progress by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 9000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "drawerGradientProgress"
+    )
+
+    val gradientColors = listOf(
+        Color(0xFFF3F8F5),
+        Color(0xFFE3F1EC),
+        Color(0xFFE2E9F6),
+        Color(0xFFF5F3FA)
+    )
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                brush = Brush.linearGradient(
+                    colors = gradientColors,
+                    start = Offset(x = -180f + 420f * progress, y = -120f + 260f * progress),
+                    end = Offset(x = 720f + 320f * (1f - progress), y = 1450f - 260f * progress)
+                )
+            )
+    ) {
+        content()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainContainerScreen() {
     var selectedScreen by remember { mutableStateOf(DrawerScreen.HOME) }
     var selectedSubchapterId by remember { mutableStateOf<String?>(null) }
     var showProfileDialog by remember { mutableStateOf(false) }
-
     val textbooks = CircuitMasterRepository.textbooks
     val parts = CircuitMasterRepository.textbookStructure
-
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            ModalDrawerSheet {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = "CircuitMaster",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(16.dp)
-                )
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-
-                DrawerScreen.entries.forEach { screen ->
-                    NavigationDrawerItem(
-                        icon = { Icon(screen.icon, contentDescription = screen.title) },
-                        label = { Text(screen.title) },
-                        selected = selectedScreen == screen,
-                        onClick = {
-                            if (screen != DrawerScreen.COURSE) {
-                                selectedSubchapterId = null
-                            }
-                            selectedScreen = screen
-                            scope.launch { drawerState.close() }
-                        },
-                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                    )
+            ModalDrawerSheet(
+                drawerContainerColor = Color.Transparent
+            ) {
+                PastelDrawerGradientBox {
+                    Column(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "CircuitMaster",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF2B5B84),
+                            modifier = Modifier.padding(16.dp)
+                        )
+                        HorizontalDivider(
+                            color = Color(0xFFCBD5E1),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        )
+                        DrawerScreen.entries.forEach { screen ->
+                            NavigationDrawerItem(
+                                icon = { Icon(screen.icon, contentDescription = screen.title) },
+                                label = {
+                                    Text(
+                                        text = screen.title,
+                                        fontWeight = if (selectedScreen == screen) {
+                                            FontWeight.SemiBold
+                                        } else {
+                                            FontWeight.Medium
+                                        }
+                                    )
+                                },
+                                selected = selectedScreen == screen,
+                                onClick = {
+                                    if (screen != DrawerScreen.COURSE) {
+                                        selectedSubchapterId = null
+                                    }
+                                    selectedScreen = screen
+                                    scope.launch { drawerState.close() }
+                                },
+                                colors = NavigationDrawerItemDefaults.colors(
+                                    selectedContainerColor = Color(0xFF135D4E),
+                                    selectedIconColor = Color.White,
+                                    selectedTextColor = Color.White,
+                                    unselectedContainerColor = Color.Transparent,
+                                    unselectedIconColor = Color(0xFF2B3A4A),
+                                    unselectedTextColor = Color(0xFF1E293B)
+                                ),
+                                modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -147,7 +257,7 @@ fun MainContainerScreen() {
                             selectedScreen = DrawerScreen.COURSE
                         }
                     )
-                    DrawerScreen.TESTS -> TestsPlaceholderScreen()
+                    DrawerScreen.TESTS -> TestsAndTasksScreen(parts = parts)
                     DrawerScreen.CALCULATOR -> CalculatorScreen()
                     DrawerScreen.SIMULATOR -> CircuitSimulatorScreen()
                     DrawerScreen.BANNER -> GachaScreen()
@@ -155,13 +265,13 @@ fun MainContainerScreen() {
                     DrawerScreen.WEEKLY_LOGIN -> WeeklyLoginScreen()
                 }
             }
+        }
 
-            if (showProfileDialog) {
-                ProfileProgressDialog(
-                    parts = parts,
-                    onDismiss = { showProfileDialog = false }
-                )
-            }
+        if (showProfileDialog) {
+            ProfileProgressDialog(
+                parts = parts,
+                onDismiss = { showProfileDialog = false }
+            )
         }
     }
 }
@@ -235,7 +345,7 @@ fun HomeScreen() {
             "Первый транзистор был создан в лабораториях Bell Labs в 1947 году Джоном Бардином, Уолтером Браттейном и Уильямом Шокли.",
             "Единица измерения электрической емкости — Фарад — названа в честь Майкла Фарадея, открывшего электромагнитную индукцию.",
             "Операционный усилитель (ОУ) в идеале имеет бесконечное входное сопротивление, нулевое выходное сопротивление и бесконечный коэффициент усиления.",
-            "Закон Джоуля — Ленца описывает количество теплоты, выделяющейся в проводнике при прохождении электрического тока: оно пропорционально квадрату силы тока.",
+            "Закон Джоуля — Ленца описывает количество теплоты, выделяемое проводником с током, пропорционально квадрату силы тока.",
             "В трехфазной сети с симметричной нагрузкой сумма мгновенных токов в фазных проводах в любой момент времени равна нулю.",
             "Скин-эффект заставляет переменный ток высокой частоты вытесняться к поверхности проводника, уменьшая эффективное сечение и увеличивая сопротивление.",
             "Дроссель или катушка индуктивности препятствует мгновенному изменению тока, а конденсатор — мгновенному изменению напряжения.",
@@ -295,8 +405,7 @@ fun HomeScreen() {
     val dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
     val formulaIndex = dayOfYear % formulas.size
     val currentFormula = formulas[formulaIndex]
-
-    val currentFact by remember { mutableStateOf(baseFacts.random()) }
+    val currentFact = remember { baseFacts.random() }
 
     Column(
         modifier = Modifier
@@ -333,7 +442,6 @@ fun HomeScreen() {
                 )
             }
         }
-
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
@@ -351,7 +459,6 @@ fun HomeScreen() {
                 )
             }
         }
-
         CoinFlipSimulatorCard()
     }
 }
@@ -364,19 +471,14 @@ private enum class CoinSide(val label: String) {
 @Composable
 private fun CoinFlipSimulatorCard() {
     val scope = rememberCoroutineScope()
-
     var isFlipping by remember { mutableStateOf(false) }
-    var settledSide by remember { mutableStateOf(CoinSide.HEADS) }
     var selectedPrediction by remember { mutableStateOf<CoinSide?>(null) }
     var lastOutcomeText by remember { mutableStateOf("Нажмите «Подбросить», чтобы проверить удачу") }
-
     val rotationY = remember { Animatable(0f) }
     val offsetY = remember { Animatable(0f) }
     val scale = remember { Animatable(1f) }
-
     var headsCount by remember { mutableIntStateOf(0) }
     var tailsCount by remember { mutableIntStateOf(0) }
-
     val totalFlips = headsCount + tailsCount
     val normalizedAngle = ((rotationY.value % 360f) + 360f) % 360f
     val showingHeads = normalizedAngle < 90f || normalizedAngle > 270f
@@ -419,7 +521,6 @@ private fun CoinFlipSimulatorCard() {
                     }
                 }
             }
-
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -445,7 +546,6 @@ private fun CoinFlipSimulatorCard() {
                     }
                 }
             }
-
             Box(
                 modifier = Modifier
                     .height(140.dp)
@@ -494,79 +594,77 @@ private fun CoinFlipSimulatorCard() {
                     )
                 }
             }
-
             Text(
                 text = if (isFlipping) "Монетка в воздухе..." else lastOutcomeText,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary
             )
-
             Button(
                 onClick = {
                     if (isFlipping) return@Button
                     isFlipping = true
                     val result = if (Random.nextBoolean()) CoinSide.HEADS else CoinSide.TAILS
-
                     val currentBase = ((rotationY.value / 360f).toInt()) * 360f
                     val targetFaceOffset = if (result == CoinSide.HEADS) 0f else 180f
                     val finalRotation = currentBase + 360f * 4f + targetFaceOffset
 
                     scope.launch {
-                        val spinJob = launch {
-                            rotationY.animateTo(
-                                targetValue = finalRotation,
-                                animationSpec = tween(durationMillis = 820, easing = FastOutSlowInEasing)
-                            )
-                        }
-                        val jumpJob = launch {
-                            offsetY.animateTo(
-                                targetValue = -46f,
-                                animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing)
-                            )
-                            offsetY.animateTo(
-                                targetValue = 0f,
-                                animationSpec = tween(durationMillis = 340, easing = LinearEasing)
-                            )
-                            offsetY.animateTo(
-                                targetValue = -9f,
-                                animationSpec = tween(durationMillis = 90, easing = FastOutSlowInEasing)
-                            )
-                            offsetY.animateTo(
-                                targetValue = 0f,
-                                animationSpec = tween(durationMillis = 90, easing = FastOutSlowInEasing)
-                            )
-                        }
-                        val scaleJob = launch {
-                            scale.animateTo(
-                                targetValue = 1.24f,
-                                animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing)
-                            )
-                            scale.animateTo(
-                                targetValue = 0.96f,
-                                animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing)
-                            )
-                            scale.animateTo(
-                                targetValue = 1.04f,
-                                animationSpec = tween(durationMillis = 90, easing = FastOutSlowInEasing)
-                            )
-                            scale.animateTo(
-                                targetValue = 1f,
-                                animationSpec = tween(durationMillis = 90, easing = FastOutSlowInEasing)
-                            )
-                        }
+                        try {
+                            val spinJob = launch {
+                                rotationY.animateTo(
+                                    targetValue = finalRotation,
+                                    animationSpec = tween(durationMillis = 820, easing = FastOutSlowInEasing)
+                                )
+                            }
+                            val jumpJob = launch {
+                                offsetY.animateTo(
+                                    targetValue = -46f,
+                                    animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing)
+                                )
+                                offsetY.animateTo(
+                                    targetValue = 0f,
+                                    animationSpec = tween(durationMillis = 340, easing = LinearEasing)
+                                )
+                                offsetY.animateTo(
+                                    targetValue = -9f,
+                                    animationSpec = tween(durationMillis = 90, easing = FastOutSlowInEasing)
+                                )
+                                offsetY.animateTo(
+                                    targetValue = 0f,
+                                    animationSpec = tween(durationMillis = 90, easing = FastOutSlowInEasing)
+                                )
+                            }
+                            val scaleJob = launch {
+                                scale.animateTo(
+                                    targetValue = 1.24f,
+                                    animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing)
+                                )
+                                scale.animateTo(
+                                    targetValue = 0.96f,
+                                    animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing)
+                                )
+                                scale.animateTo(
+                                    targetValue = 1.04f,
+                                    animationSpec = tween(durationMillis = 90, easing = FastOutSlowInEasing)
+                                )
+                                scale.animateTo(
+                                    targetValue = 1f,
+                                    animationSpec = tween(durationMillis = 90, easing = FastOutSlowInEasing)
+                                )
+                            }
+                            spinJob.join()
+                            jumpJob.join()
+                            scaleJob.join()
 
-                        spinJob.join()
-                        jumpJob.join()
-                        scaleJob.join()
-
-                        settledSide = result
-                        if (result == CoinSide.HEADS) headsCount++ else tailsCount++
-                        val guessNote = selectedPrediction?.let { guess ->
-                            if (guess == result) " • Угадали!" else " • Не угадали"
-                        }.orEmpty()
-                        lastOutcomeText = "Выпало: ${result.label}$guessNote"
-                        isFlipping = false
+                            if (result == CoinSide.HEADS) headsCount++ else tailsCount++
+                            val guessNote = selectedPrediction?.let { guess ->
+                                if (guess == result) " • Угадали!" else " • Не угадали"
+                            }.orEmpty()
+                            lastOutcomeText = "Выпало: ${result.label}$guessNote"
+                        } finally {
+                            isFlipping = false
+                        }
                     }
                 },
                 enabled = !isFlipping,
@@ -574,7 +672,6 @@ private fun CoinFlipSimulatorCard() {
             ) {
                 Text(text = if (isFlipping) "Подбрасываем..." else "Подбросить монетку")
             }
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
@@ -614,10 +711,11 @@ fun ProfileProgressDialog(
     parts: List<TextbookPart>,
     onDismiss: () -> Unit
 ) {
-    val totalProgress = CourseProgressController.totalCourseProgress(parts)
+    val testsRatio = CourseProgressController.testsCompletionRatio(parts)
+    val totalProgress = CourseProgressController.totalCourseProgress(parts, testsRatio = testsRatio)
     val readingPercent = (CourseProgressController.totalReadingRatio(parts) * 50).toInt()
+    val testsPercent = (testsRatio * 50).toInt()
     val totalPercent = (totalProgress * 100).toInt()
-
     var isEditingProfile by remember { mutableStateOf(false) }
     var nameDraft by remember(CourseProgressController.userName) {
         mutableStateOf(CourseProgressController.userName)
@@ -705,9 +803,7 @@ fun ProfileProgressDialog(
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
-
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-
                 Text("Оформление:", style = MaterialTheme.typography.titleSmall)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -742,30 +838,27 @@ fun ProfileProgressDialog(
                         }
                     }
                 }
-
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                 Text(
-                    text = "Трекер прогресса: $totalPercent% (чтение: $readingPercent% / 50%, тесты: 0% / 50%)",
+                    text = "Трекер прогресса: $totalPercent% (чтение: $readingPercent% / 50%, тесты: $testsPercent% / 50%)",
                     style = MaterialTheme.typography.titleSmall
                 )
                 LinearProgressIndicator(
                     progress = { totalProgress },
                     modifier = Modifier.fillMaxWidth()
                 )
-
-                if (CourseProgressController.readSubchapterIds.isNotEmpty()) {
+                if (CourseProgressController.readSubchapterIds.isNotEmpty() || CourseProgressController.passedTestChapterIds.isNotEmpty()) {
                     OutlinedButton(
                         onClick = { CourseProgressController.resetReadingProgress() },
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = "Сбросить прогресс чтения",
+                            text = "Сбросить прогресс",
                             style = MaterialTheme.typography.labelMedium
                         )
                     }
                 }
-
                 parts.forEach { part ->
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -775,8 +868,9 @@ fun ProfileProgressDialog(
                     )
                     part.chapters.forEach { chapter ->
                         val chapterPercent = (CourseProgressController.subchaptersReadingRatio(chapter.subchapters) * 100).toInt()
+                        val testMark = if (chapter.id in CourseProgressController.passedTestChapterIds) " • тест сдан" else ""
                         Text(
-                            text = "• ${chapter.title}: $chapterPercent% освоено",
+                            text = "• ${chapter.title}: $chapterPercent% освоено$testMark",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
